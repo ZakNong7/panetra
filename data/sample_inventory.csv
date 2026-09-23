@@ -1,0 +1,19 @@
+id,commodity,stock,grade,rsl,unit_cost,unit_weight_kg,unit_volume_m3,visual_condition
+B01,Tomat Roma,350,A,7,9000,1.0,0.002,Fresh
+B02,Tomat Roma,300,A,5,9000,1.0,0.002,Fresh
+B03,Tomat Roma,250,A,2,9000,1.0,0.002,Mature
+B04,Tomat Roma,400,B,4,7500,1.0,0.002,Medium
+B05,Tomat Roma,200,B,2,7500,1.0,0.002,Mature
+B06,Tomat Roma,300,C,2,5500,1.0,0.002,Mature
+B07,Cabai Merah,200,A,6,28000,1.0,0.0025,Fresh
+B08,Cabai Merah,180,A,3,28000,1.0,0.0025,Medium
+B09,Cabai Merah,220,B,4,23000,1.0,0.0025,Medium
+B10,Cabai Merah,150,B,2,23000,1.0,0.0025,Mature
+B11,Wortel Brastagi,450,A,8,8000,1.0,0.0018,Fresh
+B12,Wortel Brastagi,300,B,4,6500,1.0,0.0018,Medium
+B13,Wortel Brastagi,250,B,2,6500,1.0,0.0018,Mature
+B14,Kubis Hijau,500,A,6,5000,1.0,0.003,Fresh
+B15,Kubis Hijau,350,B,3,4000,1.0,0.003,Medium
+B16,Kubis Hijau,200,C,1,3000,1.0,0.003,Mature
+B17,Kentang Granola,600,A,12,11000,1.0,0.0015,Fresh
+B18,Kentang Granola,400,B,7,9500,1.0,0.0015,Medium

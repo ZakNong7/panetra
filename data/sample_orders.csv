@@ -1,0 +1,13 @@
+id,name,commodity,channel,demand,min_grade,min_rsl,price_per_unit,anti_rejection_threshold,penalty_unmet
+C01,Supermarket Segar Grand,Tomat Roma,Modern Retail,650,A,5,17500,0.7,3000
+C02,Supermarket Segar Grand,Cabai Merah,Modern Retail,350,A,4,38000,0.6,5000
+C03,Hypermarket Lottemart,Tomat Roma,Modern Retail,500,B,4,14500,0.6,2500
+C04,Hypermarket Lottemart,Kentang Granola,Modern Retail,700,A,6,16500,0.5,2500
+C05,Hotel Grand Papandayan,Wortel Brastagi,Horeca,450,A,4,13500,0.5,2500
+C06,Restoran Dapur Sunda,Tomat Roma,Horeca,300,B,2,12000,0.5,1500
+C07,Restoran Dapur Sunda,Cabai Merah,Horeca,250,B,2,30000,0.5,3000
+C08,Pabrik Saus Indosambal (Salvage),Tomat Roma,Food Processing,350,C,1,9500,0.5,1000
+C09,Pabrik Saus Indosambal (Salvage),Cabai Merah,Food Processing,150,C,1,24000,0.6,1500
+C10,Koperasi Pasar Caringin,Kubis Hijau,Wholesale Market,700,B,2,6500,0.5,1000
+C11,Koperasi Pasar Caringin,Wortel Brastagi,Wholesale Market,500,B,2,9500,0.5,1200
+C12,Katering Dapur Sehat (Salvage),Kubis Hijau,Food Processing,200,C,1,4500,0.4,800

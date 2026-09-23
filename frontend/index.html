@@ -1,0 +1,1559 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PANETRA - Decision Intelligence for Perishable Produce</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap');
+    body { font-family: 'Plus Jakarta Sans', sans-serif; }
+    .badge-critical { background-color: #fee2e2; color: #b91c1c; border: 1px solid #fca5a5; }
+    .badge-warning { background-color: #fef3c7; color: #b45309; border: 1px solid #fcd34d; }
+    .badge-safe { background-color: #dcfce7; color: #15803d; border: 1px solid #86efac; }
+    .glass-card { background: #ffffff; border: 1px solid #e2e8f0; box-shadow: 0 2px 4px 0 rgba(0, 0, 0, 0.04); }
+    .modal-backdrop { background-color: rgba(15, 23, 42, 0.55); backdrop-filter: blur(4px); }
+  </style>
+</head>
+<body class="bg-slate-50/80 text-slate-800 min-h-screen">
+
+  <!-- Floating Toast Notifications -->
+  <div id="toastContainer" class="fixed top-5 right-5 z-50 flex flex-col space-y-3 pointer-events-none"></div>
+
+  <!-- Top Navigation Bar (Clean Single-Line Layout, No Awkward Wrapping) -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-40 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex items-center justify-between gap-3">
+      
+      <!-- Brand & Facility Context -->
+      <div class="flex items-center space-x-3 flex-shrink-0">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-emerald-600 to-teal-500 flex items-center justify-center text-white font-extrabold text-xl shadow-md shadow-emerald-200 flex-shrink-0">
+          P
+        </div>
+        <div>
+          <div class="flex items-center space-x-2">
+            <h1 class="text-xl font-extrabold tracking-tight text-slate-900 leading-none">PANETRA</h1>
+            <span class="text-xs bg-emerald-100 text-emerald-800 font-bold px-2 py-0.5 rounded-full border border-emerald-200">v1.1</span>
+            <span class="text-xs bg-slate-100 text-slate-600 font-medium px-2 py-0.5 rounded-md border border-slate-200 hidden sm:inline-flex items-center">
+              <i data-lucide="map-pin" class="w-3 h-3 mr-1 text-emerald-600"></i>DC Cibitung
+            </span>
+          </div>
+          <p class="text-xs text-slate-500 mt-0.5 hidden sm:block">Perishable Supply Chain Decision Intelligence</p>
+        </div>
+      </div>
+
+      <!-- Action Buttons Toolbar (Tightly Aligned, No Wrapping) -->
+      <div class="flex items-center space-x-2 flex-nowrap flex-shrink-0">
+        <!-- Load Sample Data -->
+        <button id="btnLoadSample" class="inline-flex items-center px-3 py-2 text-xs font-semibold rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200 transition shadow-sm" title="Muat 18 batch dan 12 pesanan standar">
+          <i data-lucide="rotate-ccw" class="w-3.5 h-3.5 mr-1.5 text-slate-500"></i>
+          <span class="hidden md:inline">Reset Data</span>
+          <span class="md:hidden">Reset</span>
+        </button>
+
+        <!-- Upload Manifest CSV -->
+        <label for="csvFileInput" class="inline-flex items-center px-3 py-2 text-xs font-semibold rounded-lg border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 cursor-pointer transition shadow-sm" title="Unggah file manifest inventori gudang">
+          <i data-lucide="upload-cloud" class="w-3.5 h-3.5 mr-1.5 text-slate-500"></i>
+          <span class="hidden md:inline">Upload Stok</span>
+          <span class="md:hidden">Upload</span>
+        </label>
+        <input type="file" id="csvFileInput" accept=".csv" class="hidden" />
+
+        <!-- Manage Orders Button -->
+        <button id="btnOpenOrdersModal" class="inline-flex items-center px-3 py-2 text-xs font-bold rounded-lg border border-indigo-200 bg-indigo-50 text-indigo-700 hover:bg-indigo-100 transition shadow-sm">
+          <i data-lucide="shopping-cart" class="w-3.5 h-3.5 mr-1.5 text-indigo-600"></i>
+          Kelola Pesanan
+          <span id="navOrdersBadge" class="ml-1.5 px-1.5 py-0.2 bg-indigo-600 text-white rounded-full text-[11px] font-bold">12</span>
+        </button>
+
+        <!-- Simulate Next Day (H+1) Button (NEW) -->
+        <button id="btnSimulateNextDay" class="inline-flex items-center px-3 py-2 text-xs font-bold rounded-lg border border-amber-300 bg-gradient-to-r from-amber-50 to-orange-50 text-amber-900 hover:from-amber-100 hover:to-orange-100 transition shadow-sm" title="Simulasi waktu maju 1 hari untuk menguji Auto-Aging dan penanganan human error">
+          <i data-lucide="calendar-plus" class="w-3.5 h-3.5 mr-1.5 text-amber-600"></i>
+          <span class="hidden lg:inline">Simulasi H+1</span>
+          <span class="lg:hidden">H+1</span>
+        </button>
+
+        <!-- Run Optimization Button -->
+        <button id="btnRunOptimize" class="inline-flex items-center px-4 py-2 text-xs font-extrabold rounded-lg bg-gradient-to-r from-emerald-600 to-teal-600 text-white hover:from-emerald-700 hover:to-teal-700 shadow-md shadow-emerald-200 transition flex-shrink-0">
+          <i data-lucide="zap" class="w-3.5 h-3.5 mr-1.5"></i>
+          Jalankan Optimasi
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Status Bar / Quick DC Summary (Human-Oriented + Real-time Clock + Freshness Indicator) -->
+  <div class="bg-white border-b border-slate-200/80 px-4 sm:px-6 lg:px-8 py-2 text-xs text-slate-600">
+    <div class="max-w-7xl mx-auto flex items-center justify-between flex-wrap gap-2">
+      <div class="flex items-center space-x-3 flex-wrap gap-y-1">
+        <!-- Operational Date & Shift Indicator -->
+        <span class="inline-flex items-center text-slate-700 font-bold bg-slate-100 px-2.5 py-1 rounded-lg border border-slate-200">
+          <i data-lucide="calendar" class="w-3.5 h-3.5 mr-1.5 text-indigo-600"></i>
+          <span id="operationalDateText">23 Sep 2026 &bull; Shift Pagi (06:00 WIB)</span>
+        </span>
+
+        <!-- Freshness Sentinel Badge -->
+        <span id="dataFreshnessBadge" class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-50 text-emerald-800 border border-emerald-200 transition">
+          <i data-lucide="check-circle" class="w-3.5 h-3.5 mr-1.5 text-emerald-600"></i>
+          Data Terverifikasi (Fresh)
+        </span>
+
+        <span class="text-slate-300 hidden md:inline">|</span>
+        <span class="inline-flex items-center text-slate-500 font-medium">
+          <i data-lucide="boxes" class="w-3.5 h-3.5 mr-1 text-slate-400"></i>
+          Stok: <strong id="quickStockCount" class="text-emerald-700 font-bold ml-1">18 Batch</strong>
+        </span>
+        <span class="text-slate-300 hidden md:inline">|</span>
+        <span class="inline-flex items-center text-slate-500 font-medium cursor-pointer hover:text-indigo-600 transition" onclick="openOrdersModal()">
+          <i data-lucide="users" class="w-3.5 h-3.5 mr-1 text-indigo-500"></i>
+          Pesanan: <strong id="quickOrderCount" class="text-indigo-700 font-bold ml-1">12 Pelanggan</strong>
+          <span class="ml-1 text-[11px] underline text-indigo-500">(Kelola)</span>
+        </span>
+      </div>
+      <div>
+        <button onclick="openAlgorithmModal()" class="inline-flex items-center px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold text-xs border border-indigo-200 transition shadow-sm" title="Buka penjelasan formulasi matematika MILP untuk juri">
+          <i data-lucide="cpu" class="w-3.5 h-3.5 mr-1.5 text-indigo-600"></i>
+          Detail Logika MILP (Untuk Juri)
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Container -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- Stale Data / Auto-Aging Warning Banner (Triggers dynamically when date advances) -->
+    <div id="staleDataAlertBanner" class="hidden p-4 rounded-2xl bg-gradient-to-r from-amber-50 via-orange-50 to-amber-50 border border-amber-300 text-amber-950 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4 transition-all">
+      <div class="flex items-start space-x-3">
+        <div class="p-2 rounded-xl bg-amber-200/80 text-amber-900 flex-shrink-0 mt-0.5">
+          <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <div class="flex items-center space-x-2 flex-wrap">
+            <h3 class="text-sm font-extrabold text-amber-950">⚠️ Peringatan Sinkronisasi: Deteksi Data Tertinggal (Simulasi Hari H+<span id="staleDaysCount">1</span>)</h3>
+            <span class="text-[11px] bg-amber-200 text-amber-900 font-bold px-2 py-0.5 rounded-full border border-amber-300">Auto-Aging Aktif</span>
+          </div>
+          <p class="text-xs text-amber-800 mt-0.5 leading-relaxed">
+            Data fisik belum diperbarui staf sejak kemarin. <strong>Panetra Auto-Aging Engine</strong> otomatis memotong estimasi sisa umur simpan (<span class="font-bold text-amber-950">-<span id="staleDaysDecayCount">1</span> hari RSL</span>) ke seluruh batch untuk mencegah risiko pembusukan dan salah kirim ke pembeli.
+          </p>
+        </div>
+      </div>
+      <div class="flex items-center space-x-2 flex-shrink-0">
+        <button id="btnConfirmPhysicalAudit" class="px-3.5 py-2 text-xs font-bold rounded-xl bg-emerald-600 text-white hover:bg-emerald-700 transition flex items-center shadow-sm">
+          <i data-lucide="clipboard-check" class="w-3.5 h-3.5 mr-1.5"></i>
+          Konfirmasi Timbang Fisik
+        </button>
+        <button id="btnResetDaySimulation" class="px-3.5 py-2 text-xs font-semibold rounded-xl border border-amber-300 bg-white text-amber-900 hover:bg-amber-100/70 transition flex items-center shadow-sm">
+          <i data-lucide="rotate-ccw" class="w-3.5 h-3.5 mr-1.5 text-amber-700"></i>
+          Kembali ke H-0
+        </button>
+      </div>
+    </div>
+
+    <!-- KPI Metric Cards (Business & ROI Focused) -->
+    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <!-- Card 1: Value at Risk -->
+      <div class="glass-card p-5 rounded-2xl border border-slate-200">
+        <div class="flex items-center justify-between text-slate-500 mb-1.5">
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Value at Risk (VaR)</span>
+          <span class="p-2 rounded-xl bg-amber-50 text-amber-600 border border-amber-200/60"><i data-lucide="alert-triangle" class="w-4 h-4"></i></span>
+        </div>
+        <div class="text-3xl font-extrabold text-slate-900 tracking-tight" id="metricVaR">Rp 0</div>
+        <div class="text-xs text-amber-700 font-semibold mt-1.5 flex items-center" id="metricVaRSub">
+          <i data-lucide="clock" class="w-3.5 h-3.5 mr-1 inline"></i> Total nilai stok kritis & warning
+        </div>
+      </div>
+
+      <!-- Card 2: Value Protected -->
+      <div class="glass-card p-5 rounded-2xl border border-emerald-200 bg-gradient-to-br from-emerald-50/60 to-white">
+        <div class="flex items-center justify-between text-emerald-800 mb-1.5">
+          <span class="text-xs font-bold uppercase tracking-wider text-emerald-800">Value Protected</span>
+          <span class="p-2 rounded-xl bg-emerald-100 text-emerald-700 border border-emerald-200"><i data-lucide="shield-check" class="w-4 h-4"></i></span>
+        </div>
+        <div class="text-3xl font-extrabold text-emerald-700 tracking-tight" id="metricValueProtected">Rp 0</div>
+        <div class="text-xs text-emerald-700 font-bold mt-1.5 flex items-center" id="metricVpSub">
+          <i data-lucide="trending-up" class="w-3.5 h-3.5 mr-1 inline"></i> Penyelamatan Finansial vs Alokasi Manual
+        </div>
+      </div>
+
+      <!-- Card 3: Food Loss Diverted -->
+      <div class="glass-card p-5 rounded-2xl border border-slate-200">
+        <div class="flex items-center justify-between text-slate-500 mb-1.5">
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Food Loss Diverted</span>
+          <span class="p-2 rounded-xl bg-teal-50 text-teal-600 border border-teal-200/60"><i data-lucide="leaf" class="w-4 h-4"></i></span>
+        </div>
+        <div class="text-3xl font-extrabold text-slate-900 tracking-tight" id="metricFoodLossDiverted">0 kg</div>
+        <div class="text-xs text-teal-700 font-semibold mt-1.5" id="metricLossPct">Pengurangan kerugian: 0%</div>
+      </div>
+
+      <!-- Card 4: Dispatch Efficiency (Transformed from raw solver latency) -->
+      <div class="glass-card p-5 rounded-2xl border border-slate-200">
+        <div class="flex items-center justify-between text-slate-500 mb-1.5">
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Waktu Proses Dispatch</span>
+          <span class="p-2 rounded-xl bg-blue-50 text-blue-600 border border-blue-200/60"><i data-lucide="zap" class="w-4 h-4"></i></span>
+        </div>
+        <div class="text-3xl font-extrabold text-slate-900 tracking-tight" id="metricLatency">&lt; 1 Detik</div>
+        <div class="text-xs text-blue-700 font-semibold mt-1.5 flex items-center">
+          <i data-lucide="clock-3" class="w-3.5 h-3.5 mr-1 inline"></i> Otomatis (vs ~2 Jam Alokasi Manual)
+        </div>
+      </div>
+    </section>
+
+    <!-- Row 2: Risk Radar Overview & ROI Comparison -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      
+      <!-- Risk Radar Panel -->
+      <section class="lg:col-span-1 glass-card p-5 rounded-2xl border border-slate-200 space-y-4">
+        <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+          <div class="flex items-center space-x-2.5">
+            <div class="p-1.5 bg-emerald-100 text-emerald-700 rounded-lg">
+              <i data-lucide="radar" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <h2 class="text-base font-bold text-slate-900">Risk Radar Gudang</h2>
+              <p class="text-xs text-slate-500">Profil Sisa Umur Simpan (RSL)</p>
+            </div>
+          </div>
+          <span class="text-xs bg-slate-100 text-slate-600 font-semibold px-2 py-1 rounded-md">Real-time</span>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2 text-center">
+          <div class="p-3 rounded-xl bg-red-50/80 border border-red-200">
+            <div class="text-2xl font-black text-red-700" id="radarCriticalCount">0</div>
+            <div class="text-xs font-bold text-red-700 uppercase mt-0.5">Critical</div>
+            <div class="text-[11px] text-red-500 font-medium">&le; 2 hari</div>
+          </div>
+          <div class="p-3 rounded-xl bg-amber-50/80 border border-amber-200">
+            <div class="text-2xl font-black text-amber-700" id="radarWarningCount">0</div>
+            <div class="text-xs font-bold text-amber-700 uppercase mt-0.5">Warning</div>
+            <div class="text-[11px] text-amber-600 font-medium">3 - 4 hari</div>
+          </div>
+          <div class="p-3 rounded-xl bg-emerald-50/80 border border-emerald-200">
+            <div class="text-2xl font-black text-emerald-700" id="radarSafeCount">0</div>
+            <div class="text-xs font-bold text-emerald-700 uppercase mt-0.5">Safe</div>
+            <div class="text-[11px] text-emerald-600 font-medium">&gt; 4 hari</div>
+          </div>
+        </div>
+
+        <!-- Doughnut Chart -->
+        <div class="h-44 relative flex items-center justify-center">
+          <canvas id="riskRadarChart"></canvas>
+        </div>
+
+        <div class="text-xs text-slate-600 bg-slate-50 p-3 rounded-xl border border-slate-200/80 leading-relaxed">
+          <div class="flex items-start space-x-2">
+            <i data-lucide="info" class="w-4 h-4 text-emerald-600 flex-shrink-0 mt-0.5"></i>
+            <span>Batch <strong>Critical</strong> otomatis diprioritaskan ke pembeli bertransaksi cepat (HORECA / pabrik olahan) agar tidak busuk di gudang.</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Head-to-Head ROI & Efficiency Panel -->
+      <section class="lg:col-span-2 glass-card p-5 rounded-2xl border border-slate-200 space-y-4">
+        <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+          <div class="flex items-center space-x-2.5">
+            <div class="p-1.5 bg-indigo-100 text-indigo-700 rounded-lg">
+              <i data-lucide="trending-up" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <h2 class="text-base font-bold text-slate-900">Proyeksi Efisiensi Biaya (ROI DC)</h2>
+              <p class="text-xs text-slate-500">Komparasi Hasil Panetra vs Metode Alokasi Manual Konvensional</p>
+            </div>
+          </div>
+          <span class="text-xs bg-indigo-50 text-indigo-700 font-bold px-3 py-1 rounded-full border border-indigo-200">Simulasi Terpadu</span>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-sm">
+            <thead>
+              <tr class="border-b border-slate-200 text-slate-500 font-bold text-xs uppercase tracking-wider">
+                <th class="py-3 px-3">Metrik Operasional</th>
+                <th class="py-3 px-3 text-right">Metode Manual / FEFO</th>
+                <th class="py-3 px-3 text-right text-emerald-700 font-bold">Panetra Decision Intelligence</th>
+                <th class="py-3 px-3 text-right text-indigo-700 font-bold">Dampak Efisiensi</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100 font-medium text-slate-700" id="comparisonTableBody">
+              <tr class="hover:bg-slate-50/50">
+                <td class="py-3 px-3 flex items-center font-semibold text-slate-800">
+                  <i data-lucide="dollar-sign" class="w-4 h-4 mr-2 text-slate-400"></i> Pendapatan Terjual
+                </td>
+                <td class="py-3 px-3 text-right font-mono" id="compFefoRev">Rp 0</td>
+                <td class="py-3 px-3 text-right font-mono text-emerald-700 font-bold" id="compPanetraRev">Rp 0</td>
+                <td class="py-3 px-3 text-right font-bold text-emerald-600" id="compRevDiff">+Rp 0</td>
+              </tr>
+              <tr class="hover:bg-slate-50/50">
+                <td class="py-3 px-3 flex items-center font-semibold text-slate-800">
+                  <i data-lucide="trash-2" class="w-4 h-4 mr-2 text-slate-400"></i> Total Kerugian Food Loss
+                </td>
+                <td class="py-3 px-3 text-right font-mono text-red-600 font-semibold" id="compFefoLoss">Rp 0</td>
+                <td class="py-3 px-3 text-right font-mono text-slate-700 font-semibold" id="compPanetraLoss">Rp 0</td>
+                <td class="py-3 px-3 text-right font-bold text-emerald-600" id="compLossSaved">-Rp 0</td>
+              </tr>
+              <tr class="text-xs text-slate-500 bg-slate-50/30">
+                <td class="py-2 px-3 pl-8 flex items-center">&bull; Busuk di Gudang (Kadaluwarsa)</td>
+                <td class="py-2 px-3 text-right font-mono" id="compFefoWhKg">0 kg</td>
+                <td class="py-2 px-3 text-right font-mono" id="compPanetraWhKg">0 kg</td>
+                <td class="py-2 px-3 text-right text-slate-400">-</td>
+              </tr>
+              <tr class="text-xs text-slate-500 bg-slate-50/30">
+                <td class="py-2 px-3 pl-8 flex items-center">&bull; Ditolak di Dermaga (Dock Rejection)</td>
+                <td class="py-2 px-3 text-right font-mono text-red-500 font-semibold" id="compFefoDockKg">0 kg</td>
+                <td class="py-2 px-3 text-right font-mono text-emerald-600 font-bold" id="compPanetraDockKg">0 kg (0%)</td>
+                <td class="py-2 px-3 text-right font-bold text-emerald-600">Bebas Reject (100% Lolos)</td>
+              </tr>
+              <tr class="bg-emerald-50/80 font-bold text-slate-900 border-t-2 border-emerald-200">
+                <td class="py-3.5 px-3 text-emerald-900 flex items-center font-extrabold text-sm">
+                  <i data-lucide="award" class="w-5 h-5 mr-2 text-emerald-700"></i> TOTAL VALUE PROTECTED
+                </td>
+                <td class="py-3.5 px-3 text-right text-slate-400 font-mono">-</td>
+                <td class="py-3.5 px-3 text-right text-emerald-800 font-mono text-base font-black" id="compValueProtectedCell">Rp 0</td>
+                <td class="py-3.5 px-3 text-right text-emerald-800 font-black text-sm" id="compEffGainBadge">+0% Efisiensi</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <!-- Section 3: Dispatch Copilot (Interactive Decision Table) -->
+    <section class="glass-card p-6 rounded-2xl border border-slate-200 space-y-4">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-100 pb-4">
+        <div>
+          <div class="flex items-center space-x-2.5">
+            <div class="p-1.5 bg-emerald-100 text-emerald-700 rounded-lg">
+              <i data-lucide="layout-grid" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <h2 class="text-lg font-bold text-slate-900">Dispatch Copilot & Rekomendasi Alokasi</h2>
+              <p class="text-sm text-slate-500 mt-0.5">Tinjau, modifikasi kuantitas secara manual (<em>Human-in-the-loop</em>), atau setujui seluruh instruksi pengiriman.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex items-center space-x-2.5 flex-wrap">
+          <button id="btnApproveAll" class="px-4 py-2 text-xs font-bold rounded-xl bg-emerald-600 text-white hover:bg-emerald-700 transition flex items-center shadow-md shadow-emerald-200">
+            <i data-lucide="check-check" class="w-4 h-4 mr-2"></i>
+            Approve All
+          </button>
+          <button id="btnPrintDO" class="px-4 py-2 text-xs font-semibold rounded-xl border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 transition flex items-center shadow-sm">
+            <i data-lucide="printer" class="w-4 h-4 mr-2 text-slate-500"></i>
+            Cetak Surat Jalan (DO)
+          </button>
+        </div>
+      </div>
+
+      <!-- Filter Bar -->
+      <div class="flex flex-wrap items-center justify-between gap-3 text-sm pb-1">
+        <div class="flex items-center space-x-2 flex-wrap gap-y-2">
+          <span class="text-slate-500 font-semibold text-xs uppercase tracking-wider mr-1">Filter Umur (RSL):</span>
+          <button id="btnFilterAll" onclick="setRslFilter('all')" class="px-3.5 py-1.5 rounded-xl bg-slate-900 text-white font-bold text-xs transition shadow-sm">
+            Semua (<span id="countFilterAll">0</span>)
+          </button>
+          <button id="btnFilterCrit" onclick="setRslFilter('critical')" class="px-3.5 py-1.5 rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200 font-semibold text-xs transition">
+            🔴 Critical (&le;2h) (<span id="countFilterCrit">0</span>)
+          </button>
+          <button id="btnFilterWarn" onclick="setRslFilter('warning')" class="px-3.5 py-1.5 rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200 font-semibold text-xs transition">
+            🟡 Warning (3-4h) (<span id="countFilterWarn">0</span>)
+          </button>
+          <button id="btnFilterSafe" onclick="setRslFilter('safe')" class="px-3.5 py-1.5 rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200 font-semibold text-xs transition">
+            🟢 Safe (&gt;4h) (<span id="countFilterSafe">0</span>)
+          </button>
+        </div>
+        <div class="text-xs text-slate-400 font-medium">
+          💡 Gunakan tombol aksi di kanan setiap baris untuk menyetujui, mengedit, atau menolak alokasi.
+        </div>
+      </div>
+
+      <!-- Allocations Table -->
+      <div class="overflow-x-auto border border-slate-200 rounded-xl">
+        <table class="w-full text-left text-sm">
+          <thead>
+            <tr class="bg-slate-50 border-b border-slate-200 text-slate-500 font-bold text-xs uppercase tracking-wider">
+              <th class="py-3 px-4">Batch & Komoditas</th>
+              <th class="py-3 px-3">Grade & RSL</th>
+              <th class="py-3 px-4">Tujuan Pelanggan</th>
+              <th class="py-3 px-3">Channel</th>
+              <th class="py-3 px-4 text-right">Alokasi (kg)</th>
+              <th class="py-3 px-4 text-right">Harga Satuan</th>
+              <th class="py-3 px-4 text-right">Total Nilai</th>
+              <th class="py-3 px-4 text-center">Status Keputusan</th>
+              <th class="py-3 px-4 text-center">Aksi Tinjauan</th>
+            </tr>
+          </thead>
+          <tbody id="allocationTableBody" class="divide-y divide-slate-100 text-slate-700">
+            <tr>
+              <td colspan="9" class="py-12 text-center text-slate-400 text-sm">
+                Memuat data alokasi... Klik <strong>"Jalankan Optimasi"</strong> di atas.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Section 4: Warehouse Retention & Sisa Stok di Gudang -->
+    <section class="glass-card p-6 rounded-2xl border border-slate-200 space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3 flex-wrap gap-2">
+        <div class="flex items-center space-x-2.5">
+          <div class="p-1.5 bg-amber-100 text-amber-700 rounded-lg">
+            <i data-lucide="archive" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h2 class="text-lg font-bold text-slate-900">Sisa Stok Tersimpan di Gudang (Warehouse Retention)</h2>
+            <p class="text-sm text-slate-500">Batch yang tidak dikirim hari ini: disimpan aman untuk pesanan besok (<em>Safe Carry-Over</em>) atau tidak terserap.</p>
+          </div>
+        </div>
+        <span class="text-xs px-3 py-1.5 bg-slate-100 text-slate-700 font-bold rounded-xl border border-slate-200" id="retentionCountBadge">0 Batch</span>
+      </div>
+
+      <div class="overflow-x-auto border border-slate-200 rounded-xl">
+        <table class="w-full text-left text-sm">
+          <thead>
+            <tr class="bg-slate-50 border-b border-slate-200 text-slate-500 font-bold text-xs uppercase tracking-wider">
+              <th class="py-3 px-4">Batch & Komoditas</th>
+              <th class="py-3 px-3">Grade & RSL</th>
+              <th class="py-3 px-4 text-right">Sisa Stok (kg)</th>
+              <th class="py-3 px-4 text-center">Status Penyimpanan</th>
+              <th class="py-3 px-5">Alasan / Penjelasan Solver</th>
+            </tr>
+          </thead>
+          <tbody id="retentionTableBody" class="divide-y divide-slate-100 text-slate-700">
+            <tr>
+              <td colspan="5" class="py-8 text-center text-slate-400 text-sm">Seluruh stok teralokasi untuk pengiriman hari ini.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ================= MODALS ================= -->
+
+  <!-- Modal 1: Detail Logika MILP & Algoritma (KHUSUS JURI) -->
+  <div id="algorithmModal" class="fixed inset-0 modal-backdrop z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-6 border border-slate-200 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+        <div class="flex items-center space-x-2.5">
+          <div class="p-2 bg-indigo-100 text-indigo-700 rounded-xl">
+            <i data-lucide="cpu" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 class="text-base font-extrabold text-slate-900">Arsitektur Matematika MILP Panetra</h3>
+            <p class="text-xs text-slate-500">Track 4.4 Perishable Supply Chain &bull; Formulasi Preskriptif Decision Intelligence</p>
+          </div>
+        </div>
+        <button onclick="closeAlgorithmModal()" class="p-1 text-slate-400 hover:text-slate-600 rounded-lg"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+
+      <div class="space-y-4 text-xs text-slate-700 leading-relaxed">
+        <!-- 1. Objective Function -->
+        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+          <div class="font-bold text-slate-900 text-sm flex items-center">
+            <i data-lucide="target" class="w-4 h-4 mr-1.5 text-emerald-600"></i> 1. Fungsi Tujuan Multi-Objective
+          </div>
+          <div class="font-mono bg-white p-2.5 rounded-lg border border-slate-200 text-indigo-900 text-[11px] overflow-x-auto">
+            Max Z = w_rev &times; &sum;(P_j &times; x_ij) - w_loss &times; &sum;(Cost_i &times; Spoil_i) - w_pen &times; &sum;(Pen_j &times; Unmet_j)
+          </div>
+          <p class="text-slate-600 text-[11px]">
+            Memaksimalkan pendapatan riil DC sembari meminimalkan kerugian fisik <em>food loss</em> (pembusukan di cold storage) dan penalti kegagalan kontrak SLA pembeli.
+          </p>
+        </div>
+
+        <!-- 2. Anti-Rejection Shield -->
+        <div class="p-4 rounded-xl bg-emerald-50/60 border border-emerald-200 space-y-2">
+          <div class="font-bold text-emerald-900 text-sm flex items-center">
+            <i data-lucide="shield-check" class="w-4 h-4 mr-1.5 text-emerald-700"></i> 2. Batasan Anti-Rejection Dock (&theta;_j)
+          </div>
+          <div class="font-mono bg-white p-2.5 rounded-lg border border-emerald-200 text-emerald-900 text-[11px] overflow-x-auto">
+            &theta;_j &times; D_j &times; y_j &le; &sum;_i x_ij &le; D_j &times; y_j, &emsp; y_j &isin; {0, 1}
+          </div>
+          <p class="text-slate-600 text-[11px]">
+            Mencegah pengiriman parsial di bawah ambang batas toleransi pembeli (&theta;_j). Jika stok tidak cukup untuk memenuhi syarat minimum penerimaan pembeli, sistem tidak akan memaksakan pengiriman demi menghindari penolakan truk di dermaga (<em>rejection-at-dock</em>).
+          </p>
+        </div>
+
+        <!-- 3. Engine & Latency -->
+        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+          <div class="font-bold text-slate-900 text-sm flex items-center">
+            <i data-lucide="gauge" class="w-4 h-4 mr-1.5 text-blue-600"></i> 3. Solver Engine & Latensi Operasional
+          </div>
+          <div class="grid grid-cols-2 gap-2 text-[11px]">
+            <div class="p-2 bg-white rounded border border-slate-200">
+              <span class="text-slate-500">Solver:</span> <strong>PuLP CBC Branch-and-Cut</strong>
+            </div>
+            <div class="p-2 bg-white rounded border border-slate-200">
+              <span class="text-slate-500">Benchmark Kecepatan:</span> <strong id="modalSolverLatencyVal">&lt; 800 ms (Sub-Second)</strong>
+            </div>
+          </div>
+          <p class="text-slate-600 text-[11px]">
+            Menjamin solusi optimal global secara instan untuk puluhan batch dan pesanan setiap hari.
+          </p>
+        </div>
+      </div>
+
+      <div class="pt-3 border-t border-slate-200 flex justify-end">
+        <button onclick="closeAlgorithmModal()" class="px-4 py-2 text-xs font-bold bg-slate-900 text-white rounded-xl hover:bg-slate-800 transition">
+          Tutup
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 2: Kelola Pesanan Pelanggan (Daily Sales Orders) -->
+  <div id="ordersModal" class="fixed inset-0 modal-backdrop z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-4xl w-full max-h-[92vh] flex flex-col border border-slate-200 shadow-2xl overflow-hidden">
+      
+      <!-- Modal Header -->
+      <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50/70">
+        <div class="flex items-center space-x-3">
+          <div class="p-2 bg-indigo-100 text-indigo-700 rounded-xl">
+            <i data-lucide="shopping-bag" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 class="text-base font-extrabold text-slate-900">Kelola Pesanan Pelanggan (Daily Sales Orders)</h3>
+            <p class="text-xs text-slate-500">Konfigurasi daftar permintaan B2B untuk DC ini secara dinamis.</p>
+          </div>
+        </div>
+        <button id="closeOrdersModal" class="p-2 text-slate-400 hover:text-slate-600 rounded-lg hover:bg-slate-100 transition">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- Modal Body (Scrollable) -->
+      <div class="p-6 overflow-y-auto space-y-5 flex-1 text-sm">
+
+        <!-- Action Bar: Add Order Toggle, Reset, and Upload CSV -->
+        <div class="flex flex-wrap items-center justify-between gap-3 p-3.5 rounded-xl bg-slate-100/80 border border-slate-200">
+          <div class="flex items-center space-x-2">
+            <button id="btnToggleAddOrderForm" class="px-3.5 py-2 text-xs font-bold rounded-lg bg-indigo-600 text-white hover:bg-indigo-700 transition flex items-center shadow-sm">
+              <i data-lucide="plus-circle" class="w-4 h-4 mr-1.5"></i>
+              + Tambah Pesanan Baru
+            </button>
+            <button id="btnResetOrdersDefault" class="px-3.5 py-2 text-xs font-semibold rounded-lg bg-white border border-slate-300 text-slate-700 hover:bg-slate-50 transition flex items-center">
+              <i data-lucide="rotate-ccw" class="w-3.5 h-3.5 mr-1.5 text-slate-500"></i>
+              Reset ke 12 Pesanan Standar
+            </button>
+          </div>
+
+          <div>
+            <label for="orderCsvFileInput" class="px-3.5 py-2 text-xs font-semibold rounded-lg bg-white border border-slate-300 text-slate-700 hover:bg-slate-50 cursor-pointer transition flex items-center">
+              <i data-lucide="upload" class="w-3.5 h-3.5 mr-1.5 text-slate-500"></i>
+              Upload CSV Pesanan
+            </label>
+            <input type="file" id="orderCsvFileInput" accept=".csv" class="hidden" />
+          </div>
+        </div>
+
+        <!-- Add / Edit Order Form (Collapsible) -->
+        <div id="addOrderFormPanel" class="hidden p-4 rounded-xl border border-indigo-200 bg-indigo-50/40 space-y-3">
+          <div class="flex items-center justify-between border-b border-indigo-100 pb-2">
+            <h4 class="font-bold text-slate-900 text-sm flex items-center" id="formOrderTitle">
+              <i data-lucide="file-plus" class="w-4 h-4 mr-1.5 text-indigo-600"></i> Form Tambah / Edit Pesanan
+            </h4>
+            <button id="btnCloseOrderForm" class="text-xs text-slate-400 hover:text-slate-600 font-semibold">Tutup Form</button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3 text-xs">
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">ID Pesanan:</label>
+              <input type="text" id="inputOrderId" placeholder="e.g. C13" class="w-full px-3 py-2 border border-slate-300 rounded-lg font-mono focus:ring-2 focus:ring-indigo-500 focus:outline-none bg-white" />
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">Nama Pelanggan:</label>
+              <input type="text" id="inputOrderName" placeholder="e.g. Resto Bintang Lima" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:outline-none bg-white" />
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">Komoditas:</label>
+              <select id="inputOrderCommodity" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:outline-none bg-white font-medium">
+                <option value="Tomat Roma">Tomat Roma</option>
+                <option value="Cabai Merah">Cabai Merah</option>
+                <option value="Wortel Brastagi">Wortel Brastagi</option>
+                <option value="Kubis Hijau">Kubis Hijau</option>
+                <option value="Kentang Granola">Kentang Granola</option>
+              </select>
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">Channel Distribusi:</label>
+              <select id="inputOrderChannel" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:outline-none bg-white font-medium">
+                <option value="Modern Retail">Modern Retail</option>
+                <option value="Horeca">Horeca</option>
+                <option value="Food Processing">Food Processing (Salvage)</option>
+                <option value="Wholesale Market">Wholesale Market</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">Kebutuhan (kg):</label>
+              <input type="number" id="inputOrderDemand" placeholder="e.g. 400" min="1" class="w-full px-3 py-2 border border-slate-300 rounded-lg font-mono focus:ring-2 focus:ring-indigo-500 focus:outline-none bg-white" />
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">Min Grade:</label>
+              <select id="inputOrderGrade" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:outline-none bg-white font-medium">
+                <option value="A">Grade A (Strict Premium)</option>
+                <option value="B" selected>Grade B (Standard)</option>
+                <option value="C">Grade C (Industrial/Secondary)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">Min Sisa Umur (RSL hari):</label>
+              <input type="number" id="inputOrderRsl" placeholder="e.g. 2" min="1" value="2" class="w-full px-3 py-2 border border-slate-300 rounded-lg font-mono focus:ring-2 focus:ring-indigo-500 focus:outline-none bg-white" />
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">Harga Beli Satuan (Rp/kg):</label>
+              <input type="number" id="inputOrderPrice" placeholder="e.g. 15000" min="0" class="w-full px-3 py-2 border border-slate-300 rounded-lg font-mono focus:ring-2 focus:ring-indigo-500 focus:outline-none bg-white" />
+            </div>
+          </div>
+
+          <div class="flex items-center justify-end space-x-2 pt-2">
+            <button id="btnCancelOrderForm" class="px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-200/60 rounded-lg transition">Batal</button>
+            <button id="btnSaveOrder" class="px-4 py-1.5 text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 rounded-lg shadow transition">
+              Simpan ke Daftar
+            </button>
+          </div>
+        </div>
+
+        <!-- Orders Table -->
+        <div class="border border-slate-200 rounded-xl overflow-hidden">
+          <table class="w-full text-left text-xs">
+            <thead>
+              <tr class="bg-slate-100 border-b border-slate-200 text-slate-600 font-bold uppercase tracking-wider">
+                <th class="py-2.5 px-3">ID & Pelanggan</th>
+                <th class="py-2.5 px-3">Komoditas</th>
+                <th class="py-2.5 px-2">Channel</th>
+                <th class="py-2.5 px-3 text-right">Permintaan (kg)</th>
+                <th class="py-2.5 px-3 text-center">Syarat Mutu</th>
+                <th class="py-2.5 px-3 text-right">Harga Satuan</th>
+                <th class="py-2.5 px-3 text-center">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="ordersTableBody" class="divide-y divide-slate-100 text-slate-700">
+              <!-- Rendered via JS -->
+            </tbody>
+          </table>
+        </div>
+
+      </div>
+
+      <!-- Modal Footer -->
+      <div class="px-6 py-3.5 border-t border-slate-200 bg-slate-50 flex items-center justify-between">
+        <div class="text-xs text-slate-500 font-medium">
+          Total: <strong id="ordersTotalCountBadge" class="text-indigo-700 font-bold">12 Pesanan</strong> aktif di DC ini
+        </div>
+        <div class="flex items-center space-x-2">
+          <button id="btnCloseOrdersModalFooter" class="px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-200 rounded-xl transition">
+            Tutup
+          </button>
+          <button id="btnApplyOrdersAndOptimize" class="px-5 py-2 text-xs font-bold text-white bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 rounded-xl shadow-md transition flex items-center">
+            <i data-lucide="zap" class="w-4 h-4 mr-1.5"></i>
+            Terapkan & Hitung Alokasi
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Modal 3: Modify Allocation (Sub-Second Re-solve) -->
+  <div id="modifyModal" class="fixed inset-0 modal-backdrop z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 border border-slate-200 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h3 class="text-base font-bold text-slate-900 flex items-center">
+          <i data-lucide="edit-3" class="w-5 h-5 mr-2 text-indigo-600"></i>
+          Modifikasi Alokasi Manual
+        </h3>
+        <button id="closeModifyModal" class="p-1 text-slate-400 hover:text-slate-600 rounded-lg"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+
+      <div class="space-y-3.5 text-sm">
+        <div class="p-3 bg-slate-50 rounded-xl border border-slate-200/80 space-y-1">
+          <div class="text-xs text-slate-500">Batch Sumber: <strong id="modalBatchInfo" class="text-slate-900">-</strong></div>
+          <div class="text-xs text-slate-500">Pelanggan Tujuan: <strong id="modalCustomerInfo" class="text-slate-900">-</strong></div>
+        </div>
+
+        <div>
+          <label for="modalQtyInput" class="block font-bold text-slate-800 mb-1.5 text-sm">Kuantitas Baru (kg):</label>
+          <input type="number" id="modalQtyInput" min="0" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-base font-mono font-bold text-slate-900 focus:ring-2 focus:ring-indigo-500 focus:outline-none" />
+          <p class="text-xs text-slate-500 mt-1.5 leading-relaxed">
+            Sistem akan mengunci nilai ini dan menjalankan <em>re-optimasi MILP inkremental</em> (&lt;1s) untuk seluruh sisa stok gudang.
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-end space-x-2 pt-3 border-t border-slate-100">
+        <button id="cancelModifyBtn" class="px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-xl transition">Batal</button>
+        <button id="applyModifyBtn" class="px-4 py-2 text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl shadow-md transition flex items-center">
+          <i data-lucide="refresh-cw" class="w-3.5 h-3.5 mr-1.5"></i> Re-Optimize Instan
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 4: Print / View Delivery Order (Surat Jalan) -->
+  <div id="doModal" class="fixed inset-0 modal-backdrop z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-3xl w-full max-h-[90vh] overflow-y-auto p-6 border border-slate-200 shadow-2xl space-y-5">
+      <div class="flex items-center justify-between border-b border-slate-200 pb-4">
+        <div>
+          <h3 class="text-base font-extrabold text-slate-900">SURAT JALAN / DELIVERY ORDER (DISPATCH MANIFEST)</h3>
+          <p class="text-xs text-slate-500">Distribution Center Produk Segar - Panetra OS</p>
+        </div>
+        <div class="flex items-center space-x-2">
+          <button onclick="window.print()" class="px-4 py-2 text-xs font-bold bg-slate-900 text-white rounded-xl hover:bg-slate-800 transition flex items-center shadow-sm">
+            <i data-lucide="printer" class="w-4 h-4 mr-1.5"></i> Cetak Dokumen / PDF
+          </button>
+          <button id="closeDoModal" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg"><i data-lucide="x" class="w-5 h-5"></i></button>
+        </div>
+      </div>
+
+      <div id="doContent" class="space-y-4 text-xs font-mono">
+        <!-- Injected dynamically -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Client-side Logic -->
+  <script>
+    let currentBatches = [];
+    let initialBatches = [];
+    let currentOrders = [];
+    let currentFleet = null;
+    let currentAllocations = [];
+    let lockedAllocations = {};
+    let radarChartInstance = null;
+    let editingOrderIndex = null;
+    let lastSolveLatencyMs = 0;
+
+    // Time & Aging State
+    let simulationDayOffset = 0; // 0 = H-0 (Today), 1 = H+1, 2 = H+2, etc.
+    let isDataFresh = true;
+    const monthNames = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
+
+    // Formatting helper
+    const formatRp = (val) => "Rp " + Math.round(val).toLocaleString("id-ID");
+
+    // Toast helper
+    function showToast(message, type = "success") {
+      const container = document.getElementById("toastContainer");
+      const toast = document.createElement("div");
+      toast.className = `px-4 py-3 rounded-xl shadow-lg text-sm font-semibold flex items-center space-x-2.5 transition-all duration-300 pointer-events-auto ${
+        type === "success" ? "bg-slate-900 text-emerald-400 border border-emerald-500/30" :
+        type === "error" ? "bg-red-900 text-white border border-red-700" :
+        "bg-slate-900 text-amber-300 border border-amber-500/30"
+      }`;
+      const iconName = type === "success" ? "check-circle" : type === "error" ? "alert-circle" : "info";
+      toast.innerHTML = `<i data-lucide="${iconName}" class="w-4 h-4 flex-shrink-0"></i><span>${message}</span>`;
+      container.appendChild(toast);
+      lucide.createIcons();
+
+      setTimeout(() => {
+        toast.style.opacity = "0";
+        toast.style.transform = "translateY(-10px)";
+        setTimeout(() => toast.remove(), 300);
+      }, 3500);
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      lucide.createIcons();
+      initRadarChart();
+
+      // Event listeners
+      document.getElementById("btnLoadSample").addEventListener("click", () => {
+        loadSampleData();
+        showToast("Data simulasi (18 Batch & 12 Pesanan) berhasil dimuat.");
+      });
+      document.getElementById("btnRunOptimize").addEventListener("click", runOptimize);
+      document.getElementById("btnApproveAll").addEventListener("click", approveAll);
+      document.getElementById("btnPrintDO").addEventListener("click", openDoModal);
+      document.getElementById("closeDoModal").addEventListener("click", () => document.getElementById("doModal").classList.add("hidden"));
+      
+      // Simulate Next Day & Freshness listeners (NEW)
+      document.getElementById("btnSimulateNextDay").addEventListener("click", simulateNextDay);
+      document.getElementById("btnConfirmPhysicalAudit").addEventListener("click", confirmPhysicalAudit);
+      document.getElementById("btnResetDaySimulation").addEventListener("click", resetDaySimulation);
+
+      // Modify Modal listeners
+      document.getElementById("closeModifyModal").addEventListener("click", () => document.getElementById("modifyModal").classList.add("hidden"));
+      document.getElementById("cancelModifyBtn").addEventListener("click", () => document.getElementById("modifyModal").classList.add("hidden"));
+      document.getElementById("applyModifyBtn").addEventListener("click", applyModify);
+
+      // Orders Modal listeners
+      document.getElementById("btnOpenOrdersModal").addEventListener("click", openOrdersModal);
+      document.getElementById("closeOrdersModal").addEventListener("click", closeOrdersModal);
+      document.getElementById("btnCloseOrdersModalFooter").addEventListener("click", closeOrdersModal);
+      document.getElementById("btnToggleAddOrderForm").addEventListener("click", () => toggleOrderForm());
+      document.getElementById("btnCloseOrderForm").addEventListener("click", () => toggleOrderForm(false));
+      document.getElementById("btnCancelOrderForm").addEventListener("click", () => toggleOrderForm(false));
+      document.getElementById("btnSaveOrder").addEventListener("click", saveOrderFromForm);
+      document.getElementById("btnResetOrdersDefault").addEventListener("click", resetOrdersToDefault);
+      document.getElementById("btnApplyOrdersAndOptimize").addEventListener("click", applyOrdersAndReOptimize);
+      
+      // File upload listeners
+      document.getElementById("csvFileInput").addEventListener("change", handleCsvUpload);
+      document.getElementById("orderCsvFileInput").addEventListener("change", handleOrderCsvUpload);
+
+      // Auto-load sample data on startup
+      loadSampleData();
+    });
+
+    function initRadarChart() {
+      const ctx = document.getElementById("riskRadarChart").getContext("2d");
+      radarChartInstance = new Chart(ctx, {
+        type: "doughnut",
+        data: {
+          labels: ["Critical (<=2d)", "Warning (3-4d)", "Safe (>4d)"],
+          datasets: [{
+            data: [0, 0, 0],
+            backgroundColor: ["#ef4444", "#f59e0b", "#10b981"],
+            borderWidth: 3,
+            borderColor: "#ffffff"
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: "72%",
+          plugins: {
+            legend: { display: false }
+          }
+        }
+      });
+    }
+
+    async function loadSampleData() {
+      try {
+        const res = await fetch("/api/sample-data");
+        const data = await res.json();
+        initialBatches = JSON.parse(JSON.stringify(data.batches));
+        currentBatches = JSON.parse(JSON.stringify(data.batches));
+        currentOrders = data.orders;
+        currentFleet = data.fleet;
+        lockedAllocations = {};
+        simulationDayOffset = 0;
+        isDataFresh = true;
+
+        updateDateAndFreshnessUI();
+        updateRadarUI(currentBatches);
+        updateOrderBadges();
+        runOptimize();
+      } catch (err) {
+        console.error("Failed to load sample data:", err);
+      }
+    }
+
+    // ================= REAL-TIME & AUTO-AGING FUNCTIONS =================
+    function updateDateAndFreshnessUI() {
+      // Calculate operational simulation date (Base: 23 Sep 2026)
+      const baseDate = new Date(2026, 8, 23);
+      baseDate.setDate(baseDate.getDate() + simulationDayOffset);
+      const dateStr = `${baseDate.getDate()} ${monthNames[baseDate.getMonth()]} ${baseDate.getFullYear()}`;
+      
+      const dateElem = document.getElementById("operationalDateText");
+      const freshnessElem = document.getElementById("dataFreshnessBadge");
+      const alertBanner = document.getElementById("staleDataAlertBanner");
+
+      if (simulationDayOffset === 0) {
+        dateElem.innerHTML = `${dateStr} &bull; Shift Pagi (06:00 WIB)`;
+        freshnessElem.className = "inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-50 text-emerald-800 border border-emerald-200";
+        freshnessElem.innerHTML = `<i data-lucide="check-circle" class="w-3.5 h-3.5 mr-1.5 text-emerald-600"></i> Data Terverifikasi (Fresh)`;
+        alertBanner.classList.add("hidden");
+      } else {
+        dateElem.innerHTML = `${dateStr} &bull; Shift Pagi (H+${simulationDayOffset})`;
+        
+        if (isDataFresh) {
+          freshnessElem.className = "inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-50 text-emerald-800 border border-emerald-200";
+          freshnessElem.innerHTML = `<i data-lucide="check-circle" class="w-3.5 h-3.5 mr-1.5 text-emerald-600"></i> Terverifikasi Fisik (H+${simulationDayOffset})`;
+          alertBanner.classList.add("hidden");
+        } else {
+          freshnessElem.className = "inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-bold bg-amber-100 text-amber-900 border border-amber-300";
+          freshnessElem.innerHTML = `<i data-lucide="clock" class="w-3.5 h-3.5 mr-1.5 text-amber-600"></i> Stale Data (+${simulationDayOffset} Hari)`;
+          
+          document.getElementById("staleDaysCount").innerText = simulationDayOffset;
+          document.getElementById("staleDaysDecayCount").innerText = simulationDayOffset;
+          alertBanner.classList.remove("hidden");
+        }
+      }
+      lucide.createIcons();
+    }
+
+    function simulateNextDay() {
+      simulationDayOffset++;
+      isDataFresh = false;
+      lockedAllocations = {}; // Reset locks because inventory state decayed
+
+      // Auto-Aging Engine: decay each batch RSL by 1 day
+      currentBatches.forEach(b => {
+        b.rsl = Math.max(0, b.rsl - 1);
+      });
+
+      updateDateAndFreshnessUI();
+      updateRadarUI(currentBatches);
+      runOptimize();
+
+      showToast(`📅 Hari berganti ke H+${simulationDayOffset}! Auto-Aging Engine memotong sisa umur simpan seluruh stok (-1 hari).`, "info");
+    }
+
+    function confirmPhysicalAudit() {
+      isDataFresh = true;
+      updateDateAndFreshnessUI();
+      showToast("✅ Konfirmasi audit fisik berhasil! Status inventori telah diperbarui untuk hari ini.", "success");
+    }
+
+    function resetDaySimulation() {
+      simulationDayOffset = 0;
+      isDataFresh = true;
+      lockedAllocations = {};
+      currentBatches = JSON.parse(JSON.stringify(initialBatches));
+
+      updateDateAndFreshnessUI();
+      updateRadarUI(currentBatches);
+      runOptimize();
+      showToast("Simulasi waktu dikembalikan ke H-0 (Kondisi Awal).", "success");
+    }
+
+    function updateOrderBadges() {
+      const count = currentOrders ? currentOrders.length : 0;
+      document.getElementById("navOrdersBadge").innerText = count;
+      document.getElementById("quickOrderCount").innerText = `${count} Pelanggan`;
+      document.getElementById("ordersTotalCountBadge").innerText = `${count} Pesanan`;
+    }
+
+    function updateRadarUI(batches) {
+      let crit = 0, warn = 0, safe = 0, varTotal = 0;
+      batches.forEach(b => {
+        if (b.rsl <= 2) {
+          crit++;
+          varTotal += (b.stock * b.unit_cost);
+        } else if (b.rsl <= 4) {
+          warn++;
+          varTotal += (b.stock * b.unit_cost);
+        } else {
+          safe++;
+        }
+      });
+
+      document.getElementById("radarCriticalCount").innerText = crit;
+      document.getElementById("radarWarningCount").innerText = warn;
+      document.getElementById("radarSafeCount").innerText = safe;
+      document.getElementById("metricVaR").innerText = formatRp(varTotal);
+      document.getElementById("quickStockCount").innerText = `${batches.length} Batch`;
+
+      if (radarChartInstance) {
+        radarChartInstance.data.datasets[0].data = [crit, warn, safe];
+        radarChartInstance.update();
+      }
+    }
+
+    async function runOptimize() {
+      if (!currentBatches.length || !currentOrders.length) {
+        showToast("Harap muat data inventori dan pesanan terlebih dahulu!", "error");
+        return;
+      }
+
+      try {
+        document.getElementById("btnRunOptimize").innerText = "Menghitung...";
+        const res = await fetch("/api/optimize", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            batches: currentBatches,
+            orders: currentOrders,
+            fleet: currentFleet
+          })
+        });
+        const data = await res.json();
+        renderOptimizationResult(data);
+      } catch (err) {
+        console.error("Optimization failed:", err);
+        showToast("Gagal optimasi: " + err.message, "error");
+      } finally {
+        document.getElementById("btnRunOptimize").innerHTML = `<i data-lucide="zap" class="w-3.5 h-3.5 mr-1.5"></i> Jalankan Optimasi`;
+        lucide.createIcons();
+      }
+    }
+
+    function renderOptimizationResult(data) {
+      lastSolveLatencyMs = data.solve_time_ms || 0;
+      // Top Metrics
+      document.getElementById("metricValueProtected").innerText = formatRp(data.value_protected);
+      
+      // Formatted seconds
+      const sec = (data.solve_time_ms / 1000).toFixed(2);
+      document.getElementById("metricLatency").innerText = `${sec} Detik`;
+      document.getElementById("modalSolverLatencyVal").innerText = `${data.solve_time_ms} ms (${sec} dtk)`;
+
+      const diverted = (data.fefo_loss_units || 0) - (data.total_food_loss_units || 0);
+      document.getElementById("metricFoodLossDiverted").innerText = `${Math.max(0, diverted).toLocaleString()} kg`;
+      document.getElementById("metricLossPct").innerText = `Efisiensi: ${data.efficiency_gain_pct}% terselamatkan`;
+
+      // Comparison Table
+      document.getElementById("compFefoRev").innerText = formatRp(data.fefo_revenue || data.total_revenue);
+      document.getElementById("compPanetraRev").innerText = formatRp(data.total_revenue);
+      const revDiff = data.total_revenue - (data.fefo_revenue || data.total_revenue);
+      document.getElementById("compRevDiff").innerText = (revDiff >= 0 ? "+ " : "- ") + formatRp(Math.abs(revDiff));
+
+      document.getElementById("compFefoLoss").innerText = formatRp(data.fefo_loss_cost || 0);
+      document.getElementById("compPanetraLoss").innerText = formatRp(data.total_food_loss_cost || 0);
+      const lossSaved = (data.fefo_loss_cost || 0) - (data.total_food_loss_cost || 0);
+      document.getElementById("compLossSaved").innerText = "- " + formatRp(Math.max(0, lossSaved));
+
+      document.getElementById("compFefoWhKg").innerText = `${(data.fefo_loss_units || 0).toLocaleString()} kg`;
+      document.getElementById("compPanetraWhKg").innerText = `${(data.total_food_loss_units || 0).toLocaleString()} kg`;
+      document.getElementById("compValueProtectedCell").innerText = formatRp(data.value_protected);
+      document.getElementById("compEffGainBadge").innerText = `+${data.efficiency_gain_pct}% Efisiensi`;
+
+      // Store allocations and update table
+      currentAllocations = data.allocations || [];
+      renderAllocationsTable();
+
+      // Render Warehouse Retention Table
+      renderRetentionTable(data.unallocated_batches || []);
+    }
+
+    function renderRetentionTable(unallocated) {
+      const tbody = document.getElementById("retentionTableBody");
+      const badge = document.getElementById("retentionCountBadge");
+      tbody.innerHTML = "";
+      badge.innerText = `${unallocated.length} Batch Tersimpan`;
+
+      if (!unallocated || unallocated.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" class="py-8 text-center text-slate-400 text-sm">Seluruh stok teralokasi optimal untuk pengiriman hari ini (0 sisa).</td></tr>`;
+        return;
+      }
+
+      unallocated.forEach(item => {
+        const tr = document.createElement("tr");
+        tr.className = "hover:bg-slate-50/70 transition";
+
+        let rslBadgeClass = "badge-safe";
+        if (item.rsl <= 2) rslBadgeClass = "badge-critical";
+        else if (item.rsl <= 4) rslBadgeClass = "badge-warning";
+
+        let statusBadge = "";
+        let reasonText = "";
+
+        if (item.status === "Safe Carry-Over") {
+          statusBadge = `<span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold border bg-emerald-50 text-emerald-700 border-emerald-300"><i data-lucide="shield" class="w-3.5 h-3.5 mr-1"></i> Safe Carry-Over</span>`;
+          reasonText = `<span class="text-emerald-700 font-medium">Stok aman disimpan di cold storage (tahan ${item.rsl} hari). Panetra menahan batch ini dan memprioritaskan batch kritis agar tidak busuk hari ini.</span>`;
+        } else {
+          statusBadge = `<span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold border bg-red-50 text-red-700 border-red-200"><i data-lucide="alert-octagon" class="w-3.5 h-3.5 mr-1"></i> Potensi Food Loss</span>`;
+          reasonText = `<span class="text-red-600 font-medium">Sisa umur simpan tinggal ${item.rsl} hari, namun tidak ada pesanan dengan spesifikasi cocok hari ini (${formatRp(item.loss_cost)}).</span>`;
+        }
+
+        tr.innerHTML = `
+          <td class="py-3.5 px-4 font-medium">
+            <div class="font-bold text-slate-900">${item.commodity}</div>
+            <div class="text-xs text-slate-400 font-mono">Batch ${item.batch_id}</div>
+          </td>
+          <td class="py-3.5 px-3">
+            <span class="inline-block px-2.5 py-1 rounded-full text-xs font-bold border ${rslBadgeClass}">
+              Grade ${item.grade} (${item.rsl}h)
+            </span>
+          </td>
+          <td class="py-3.5 px-4 text-right font-mono font-bold text-slate-900">${item.remaining_stock.toLocaleString()} kg</td>
+          <td class="py-3.5 px-4 text-center">${statusBadge}</td>
+          <td class="py-3.5 px-5 text-xs">${reasonText}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      lucide.createIcons();
+    }
+
+    let activeRslFilter = 'all';
+
+    function setRslFilter(filter) {
+      activeRslFilter = filter;
+      const btnAll = document.getElementById("btnFilterAll");
+      const btnCrit = document.getElementById("btnFilterCrit");
+      const btnWarn = document.getElementById("btnFilterWarn");
+      const btnSafe = document.getElementById("btnFilterSafe");
+
+      [btnAll, btnCrit, btnWarn, btnSafe].forEach(b => {
+        b.className = "px-3.5 py-1.5 rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200 font-semibold text-xs transition";
+      });
+
+      if (filter === 'all') btnAll.className = "px-3.5 py-1.5 rounded-xl bg-slate-900 text-white font-bold text-xs transition shadow-sm";
+      else if (filter === 'critical') btnCrit.className = "px-3.5 py-1.5 rounded-xl bg-red-600 text-white font-bold text-xs transition shadow-sm";
+      else if (filter === 'warning') btnWarn.className = "px-3.5 py-1.5 rounded-xl bg-amber-500 text-white font-bold text-xs transition shadow-sm";
+      else if (filter === 'safe') btnSafe.className = "px-3.5 py-1.5 rounded-xl bg-emerald-600 text-white font-bold text-xs transition shadow-sm";
+
+      renderAllocationsTable();
+    }
+
+    function renderAllocationsTable() {
+      const tbody = document.getElementById("allocationTableBody");
+      tbody.innerHTML = "";
+
+      // Calculate counts for filters
+      let countCrit = 0, countWarn = 0, countSafe = 0;
+      currentAllocations.forEach(item => {
+        if (item.batch_rsl <= 2) countCrit++;
+        else if (item.batch_rsl <= 4) countWarn++;
+        else countSafe++;
+      });
+
+      document.getElementById("countFilterAll").innerText = currentAllocations.length;
+      document.getElementById("countFilterCrit").innerText = countCrit;
+      document.getElementById("countFilterWarn").innerText = countWarn;
+      document.getElementById("countFilterSafe").innerText = countSafe;
+
+      const filtered = currentAllocations.filter(item => {
+        if (activeRslFilter === 'critical') return item.batch_rsl <= 2;
+        if (activeRslFilter === 'warning') return item.batch_rsl > 2 && item.batch_rsl <= 4;
+        if (activeRslFilter === 'safe') return item.batch_rsl > 4;
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="9" class="py-12 text-center text-slate-400 text-sm">Tidak ada alokasi pada filter sisa umur ini.</td></tr>`;
+        return;
+      }
+
+      filtered.forEach((item) => {
+        const originalIndex = currentAllocations.indexOf(item);
+        const tr = document.createElement("tr");
+        tr.className = "hover:bg-slate-50/70 transition";
+        
+        let rslBadgeClass = "badge-safe";
+        if (item.batch_rsl <= 2) rslBadgeClass = "badge-critical";
+        else if (item.batch_rsl <= 4) rslBadgeClass = "badge-warning";
+
+        let statusBadge = `<span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold border bg-sky-50 text-sky-700 border-sky-200"><i data-lucide="sparkles" class="w-3.5 h-3.5 mr-1"></i> Rekomendasi</span>`;
+        if (item.status === "Approved") {
+          statusBadge = `<span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold border bg-emerald-50 text-emerald-700 border-emerald-300"><i data-lucide="check" class="w-3.5 h-3.5 mr-1"></i> Approved</span>`;
+        } else if (item.status === "Modified") {
+          statusBadge = `<span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold border bg-indigo-50 text-indigo-700 border-indigo-300"><i data-lucide="edit-3" class="w-3.5 h-3.5 mr-1"></i> Modified</span>`;
+        } else if (item.status === "Rejected") {
+          statusBadge = `<span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold border bg-red-50 text-red-700 border-red-200"><i data-lucide="x" class="w-3.5 h-3.5 mr-1"></i> Rejected</span>`;
+        }
+
+        tr.innerHTML = `
+          <td class="py-3.5 px-4 font-medium">
+            <div class="font-bold text-slate-900 text-sm">${item.commodity}</div>
+            <div class="text-xs text-slate-400 font-mono">Batch ${item.batch_id}</div>
+          </td>
+          <td class="py-3.5 px-3">
+            <span class="inline-block px-2.5 py-1 rounded-full text-xs font-bold border ${rslBadgeClass}">
+              Grade ${item.batch_grade} (${item.batch_rsl}h)
+            </span>
+          </td>
+          <td class="py-3.5 px-4">
+            <div class="font-bold text-slate-900 text-sm">${item.customer_name}</div>
+            <div class="text-xs text-slate-400">${item.customer_id} &bull; Syarat: G${item.customer_min_grade} / RSL ${item.customer_min_rsl}h</div>
+          </td>
+          <td class="py-3.5 px-3">
+            <span class="inline-block px-2 py-0.5 rounded text-xs font-medium bg-slate-100 text-slate-700 border border-slate-200">${item.channel}</span>
+          </td>
+          <td class="py-3.5 px-4 text-right font-mono font-bold text-slate-900 text-sm">${item.quantity.toLocaleString()} kg</td>
+          <td class="py-3.5 px-4 text-right font-mono text-slate-600 text-xs">${formatRp(item.unit_price)}</td>
+          <td class="py-3.5 px-4 text-right font-mono font-bold text-emerald-700 text-sm">${formatRp(item.total_price)}</td>
+          <td class="py-3.5 px-4 text-center">
+            ${statusBadge}
+          </td>
+          <td class="py-3.5 px-4 text-center">
+            <div class="flex items-center justify-center space-x-1.5">
+              <button onclick="approveRow(${originalIndex})" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-50 text-emerald-700 hover:bg-emerald-600 hover:text-white border border-emerald-200 transition shadow-sm flex items-center gap-1" title="Setujui Alokasi">
+                <i data-lucide="check" class="w-3.5 h-3.5"></i> Approve
+              </button>
+              <button onclick="openModifyModal('${item.batch_id}', '${item.customer_id}', '${item.commodity}', '${item.customer_name}', ${item.quantity})" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-indigo-50 text-indigo-700 hover:bg-indigo-600 hover:text-white border border-indigo-200 transition shadow-sm flex items-center gap-1" title="Ubah Kuantitas">
+                <i data-lucide="edit-2" class="w-3.5 h-3.5"></i> Edit
+              </button>
+              <button onclick="rejectRow(${originalIndex})" class="px-2 py-1 rounded-lg text-xs font-bold bg-rose-50 text-rose-700 hover:bg-rose-600 hover:text-white border border-rose-200 transition shadow-sm flex items-center" title="Tolak Alokasi">
+                <i data-lucide="x" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      lucide.createIcons();
+    }
+
+    function approveRow(idx) {
+      if (currentAllocations[idx]) {
+        currentAllocations[idx].status = "Approved";
+        renderAllocationsTable();
+        showToast(`Alokasi untuk ${currentAllocations[idx].customer_name} telah disetujui.`);
+      }
+    }
+
+    function rejectRow(idx) {
+      if (currentAllocations[idx]) {
+        currentAllocations[idx].status = "Rejected";
+        renderAllocationsTable();
+        showToast(`Alokasi untuk ${currentAllocations[idx].customer_name} ditolak.`, "info");
+      }
+    }
+
+    // Modify Modal Logic
+    let activeModifyKey = null;
+    window.openModifyModal = function(batchId, customerId, commodity, customerName, currentQty) {
+      activeModifyKey = `${batchId}_${customerId}`;
+      document.getElementById("modalBatchInfo").innerText = `${commodity} (${batchId})`;
+      document.getElementById("modalCustomerInfo").innerText = `${customerName} (${customerId})`;
+      document.getElementById("modalQtyInput").value = currentQty;
+      document.getElementById("modifyModal").classList.remove("hidden");
+    };
+
+    async function applyModify() {
+      const newQty = parseInt(document.getElementById("modalQtyInput").value);
+      if (isNaN(newQty) || newQty < 0) {
+        showToast("Masukkan angka kuantitas yang valid!", "error");
+        return;
+      }
+
+      lockedAllocations[activeModifyKey] = newQty;
+      document.getElementById("modifyModal").classList.add("hidden");
+
+      try {
+        const res = await fetch("/api/re-optimize", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            batches: currentBatches,
+            orders: currentOrders,
+            fleet: currentFleet,
+            locked_allocations: lockedAllocations
+          })
+        });
+        const data = await res.json();
+        renderOptimizationResult(data);
+        showToast("Kuantitas manual dikunci & re-optimasi instan selesai!");
+      } catch (err) {
+        showToast("Re-optimasi gagal: " + err.message, "error");
+      }
+    }
+
+    function approveAll() {
+      if (!currentAllocations || currentAllocations.length === 0) {
+        showToast("Belum ada alokasi untuk disetujui!", "error");
+        return;
+      }
+      currentAllocations.forEach(a => {
+        if (a.status !== "Rejected") a.status = "Approved";
+      });
+      renderAllocationsTable();
+      showToast("✅ Seluruh rekomendasi alokasi telah DISETUJUI (Approved)!");
+    }
+
+    // Delivery Order Modal Logic
+    function openDoModal() {
+      const tbody = document.getElementById("allocationTableBody");
+      const rows = tbody.querySelectorAll("tr");
+      if (rows.length === 0 || rows[0].innerText.includes("Memuat data")) {
+        showToast("Jalankan optimasi terlebih dahulu!", "error");
+        return;
+      }
+
+      const container = document.getElementById("doContent");
+      const now = new Date().toLocaleDateString("id-ID", { dateStyle: "full" });
+      
+      let html = `
+        <div class="border-b border-slate-300 pb-3 flex justify-between items-center text-xs">
+          <div>
+            <div><strong>Nomor Manifest:</strong> DO/PNTR/${Date.now().toString().slice(-6)}</div>
+            <div><strong>Tanggal Dispatch:</strong> ${now}</div>
+            <div><strong>Lokasi DC:</strong> DC Agrilogistik Cibitung / Bandung</div>
+          </div>
+          <div class="text-right">
+            <span class="px-3 py-1 bg-emerald-100 text-emerald-800 rounded-lg font-bold border border-emerald-300">STATUS: READY TO DISPATCH</span>
+          </div>
+        </div>
+
+        <table class="w-full text-left text-xs border border-slate-300">
+          <thead class="bg-slate-100 border-b border-slate-300 font-bold">
+            <tr>
+              <th class="p-2 border-r">Batch ID</th>
+              <th class="p-2 border-r">Komoditas</th>
+              <th class="p-2 border-r">Grade / RSL</th>
+              <th class="p-2 border-r">Pelanggan Tujuan</th>
+              <th class="p-2 text-right">Kuantitas</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-200">
+      `;
+
+      rows.forEach(tr => {
+        const cells = tr.querySelectorAll("td");
+        if (cells.length >= 7) {
+          html += `
+            <tr>
+              <td class="p-2 border-r">${cells[0].querySelector(".text-slate-400")?.innerText || ""}</td>
+              <td class="p-2 border-r font-bold">${cells[0].querySelector(".text-slate-900")?.innerText || ""}</td>
+              <td class="p-2 border-r">${cells[1].innerText.trim()}</td>
+              <td class="p-2 border-r">${cells[2].querySelector(".font-bold")?.innerText || ""}</td>
+              <td class="p-2 text-right font-bold">${cells[4].innerText.trim()}</td>
+            </tr>
+          `;
+        }
+      });
+
+      html += `
+          </tbody>
+        </table>
+        <div class="pt-5 flex justify-between text-center text-xs">
+          <div>
+            <p class="mb-10">Disiapkan oleh:</p>
+            <p class="font-bold border-t border-slate-400 pt-1">Operator Forklift / Inbound</p>
+          </div>
+          <div>
+            <p class="mb-10">Disetujui oleh:</p>
+            <p class="font-bold border-t border-slate-400 pt-1">Supervisor Gudang DC</p>
+          </div>
+          <div>
+            <p class="mb-10">Diterima oleh:</p>
+            <p class="font-bold border-t border-slate-400 pt-1">Driver Armada Ekspedisi</p>
+          </div>
+        </div>
+      `;
+
+      container.innerHTML = html;
+      document.getElementById("doModal").classList.remove("hidden");
+    }
+
+    // ================= ORDER MANAGEMENT MODAL LOGIC =================
+    function openOrdersModal() {
+      renderOrdersTable();
+      document.getElementById("ordersModal").classList.remove("hidden");
+    }
+
+    function closeOrdersModal() {
+      document.getElementById("ordersModal").classList.add("hidden");
+      toggleOrderForm(false);
+    }
+
+    function renderOrdersTable() {
+      const tbody = document.getElementById("ordersTableBody");
+      tbody.innerHTML = "";
+
+      if (!currentOrders || currentOrders.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-slate-400">Belum ada pesanan aktif. Tambah pesanan atau muat data standar.</td></tr>`;
+        return;
+      }
+
+      currentOrders.forEach((o, index) => {
+        const tr = document.createElement("tr");
+        tr.className = "hover:bg-slate-50 transition";
+        tr.innerHTML = `
+          <td class="py-2.5 px-3">
+            <div class="font-bold text-slate-900">${o.name}</div>
+            <div class="text-[11px] text-slate-400 font-mono">${o.id}</div>
+          </td>
+          <td class="py-2.5 px-3 font-semibold text-slate-800">${o.commodity}</td>
+          <td class="py-2.5 px-2">
+            <span class="px-2 py-0.5 rounded text-[11px] font-medium bg-slate-100 text-slate-700 border border-slate-200">${o.channel}</span>
+          </td>
+          <td class="py-2.5 px-3 text-right font-mono font-bold text-slate-900">${o.demand.toLocaleString()} kg</td>
+          <td class="py-2.5 px-3 text-center">
+            <span class="inline-block px-2 py-0.5 rounded text-[11px] font-bold border border-indigo-200 bg-indigo-50 text-indigo-700">
+              Min G${o.min_grade} &bull; ${o.min_rsl}h
+            </span>
+          </td>
+          <td class="py-2.5 px-3 text-right font-mono font-semibold text-slate-600">${formatRp(o.price_per_unit)}</td>
+          <td class="py-2.5 px-3 text-center">
+            <div class="flex items-center justify-center space-x-1">
+              <button onclick="editOrder(${index})" class="p-1.5 rounded-lg text-indigo-600 hover:bg-indigo-50 transition" title="Edit Pesanan">
+                <i data-lucide="edit-2" class="w-4 h-4"></i>
+              </button>
+              <button onclick="deleteOrder(${index})" class="p-1.5 rounded-lg text-rose-600 hover:bg-rose-50 transition" title="Hapus Pesanan">
+                <i data-lucide="trash-2" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      lucide.createIcons();
+      updateOrderBadges();
+    }
+
+    function toggleOrderForm(forceShow = null) {
+      const form = document.getElementById("addOrderFormPanel");
+      const isHidden = form.classList.contains("hidden");
+      const shouldShow = forceShow !== null ? forceShow : isHidden;
+
+      if (shouldShow) {
+        form.classList.remove("hidden");
+        if (editingOrderIndex === null) {
+          // New order defaults
+          document.getElementById("formOrderTitle").innerHTML = `<i data-lucide="file-plus" class="w-4 h-4 mr-1.5 text-indigo-600"></i> Form Tambah Pesanan Baru`;
+          document.getElementById("inputOrderId").value = `C${(currentOrders.length + 1).toString().padStart(2, '0')}`;
+          document.getElementById("inputOrderName").value = "";
+          document.getElementById("inputOrderCommodity").value = "Tomat Roma";
+          document.getElementById("inputOrderChannel").value = "Modern Retail";
+          document.getElementById("inputOrderDemand").value = "";
+          document.getElementById("inputOrderGrade").value = "B";
+          document.getElementById("inputOrderRsl").value = "2";
+          document.getElementById("inputOrderPrice").value = "15000";
+        }
+      } else {
+        form.classList.add("hidden");
+        editingOrderIndex = null;
+      }
+      lucide.createIcons();
+    }
+
+    window.editOrder = function(index) {
+      editingOrderIndex = index;
+      const o = currentOrders[index];
+      document.getElementById("formOrderTitle").innerHTML = `<i data-lucide="edit-3" class="w-4 h-4 mr-1.5 text-indigo-600"></i> Edit Pesanan: ${o.name} (${o.id})`;
+      document.getElementById("inputOrderId").value = o.id;
+      document.getElementById("inputOrderName").value = o.name;
+      document.getElementById("inputOrderCommodity").value = o.commodity;
+      document.getElementById("inputOrderChannel").value = o.channel;
+      document.getElementById("inputOrderDemand").value = o.demand;
+      document.getElementById("inputOrderGrade").value = o.min_grade;
+      document.getElementById("inputOrderRsl").value = o.min_rsl;
+      document.getElementById("inputOrderPrice").value = o.price_per_unit;
+      toggleOrderForm(true);
+    };
+
+    window.deleteOrder = function(index) {
+      if (confirm(`Hapus pesanan dari "${currentOrders[index].name}"?`)) {
+        currentOrders.splice(index, 1);
+        renderOrdersTable();
+        showToast("Pesanan dihapus dari daftar.", "info");
+      }
+    };
+
+    function saveOrderFromForm() {
+      const id = document.getElementById("inputOrderId").value.trim();
+      const name = document.getElementById("inputOrderName").value.trim();
+      const commodity = document.getElementById("inputOrderCommodity").value.trim();
+      const channel = document.getElementById("inputOrderChannel").value.trim();
+      const demand = parseInt(document.getElementById("inputOrderDemand").value);
+      const min_grade = document.getElementById("inputOrderGrade").value.trim();
+      const min_rsl = parseInt(document.getElementById("inputOrderRsl").value);
+      const price_per_unit = parseFloat(document.getElementById("inputOrderPrice").value);
+
+      if (!id || !name || isNaN(demand) || demand <= 0 || isNaN(price_per_unit) || price_per_unit <= 0) {
+        showToast("Lengkapi semua field formulir dengan benar!", "error");
+        return;
+      }
+
+      const orderData = {
+        id,
+        name,
+        commodity,
+        channel,
+        demand,
+        min_grade,
+        min_rsl: isNaN(min_rsl) ? 2 : min_rsl,
+        price_per_unit,
+        anti_rejection_threshold: 0.5,
+        penalty_unmet: 2000.0
+      };
+
+      if (editingOrderIndex !== null) {
+        currentOrders[editingOrderIndex] = orderData;
+        showToast(`Pesanan ${name} berhasil diperbarui!`);
+      } else {
+        currentOrders.push(orderData);
+        showToast(`Pesanan baru ${name} ditambahkan!`);
+      }
+
+      toggleOrderForm(false);
+      renderOrdersTable();
+    }
+
+    async function resetOrdersToDefault() {
+      try {
+        const res = await fetch("/api/sample-data");
+        const data = await res.json();
+        currentOrders = data.orders;
+        renderOrdersTable();
+        showToast("Pesanan di-reset ke 12 data standar DC.");
+      } catch (err) {
+        showToast("Gagal mereset pesanan: " + err.message, "error");
+      }
+    }
+
+    function applyOrdersAndReOptimize() {
+      closeOrdersModal();
+      lockedAllocations = {};
+      runOptimize();
+      showToast("Daftar pesanan diterapkan. Menghitung alokasi optimal...");
+    }
+
+    // Handle Upload Orders CSV
+    async function handleOrderCsvUpload(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+
+      const formData = new FormData();
+      formData.append("file", file);
+
+      try {
+        const res = await fetch("/api/upload-orders", {
+          method: "POST",
+          body: formData
+        });
+        if (!res.ok) {
+          const errData = await res.json();
+          throw new Error(errData.detail || "Gagal parsing CSV pesanan");
+        }
+        const data = await res.json();
+        currentOrders = data.orders;
+        renderOrdersTable();
+        showToast(`Berhasil mengimpor ${data.count} pesanan pelanggan dari CSV!`);
+      } catch (err) {
+        showToast("Upload pesanan gagal: " + err.message, "error");
+      } finally {
+        e.target.value = "";
+      }
+    }
+
+    // Handle Upload Manifest Stock CSV
+    async function handleCsvUpload(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+
+      const formData = new FormData();
+      formData.append("file", file);
+
+      try {
+        const res = await fetch("/api/upload-manifest", {
+          method: "POST",
+          body: formData
+        });
+        const data = await res.json();
+        initialBatches = JSON.parse(JSON.stringify(data.batches));
+        currentBatches = data.batches;
+        lockedAllocations = {};
+        simulationDayOffset = 0;
+        isDataFresh = true;
+
+        // Ensure orders and fleet exist
+        if (!currentOrders || currentOrders.length === 0) {
+          const sampleRes = await fetch("/api/sample-data");
+          const sampleData = await sampleRes.json();
+          currentOrders = sampleData.orders;
+          currentFleet = sampleData.fleet;
+        }
+
+        updateDateAndFreshnessUI();
+        updateRadarUI(currentBatches);
+        showToast(`Berhasil mengimpor ${data.count} batch dari manifest CSV!`);
+        runOptimize();
+      } catch (err) {
+        showToast("Gagal mengunggah CSV stok: " + err.message, "error");
+      } finally {
+        e.target.value = "";
+      }
+    }
+
+    // Algorithm Modal Logic (For Jury)
+    function openAlgorithmModal() {
+      document.getElementById("algorithmModal").classList.remove("hidden");
+    }
+
+    function closeAlgorithmModal() {
+      document.getElementById("algorithmModal").classList.add("hidden");
+    }
+  </script>
+</body>
+</html>
