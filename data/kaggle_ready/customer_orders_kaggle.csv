@@ -1,0 +1,33 @@
+customer_id,name,commodity,channel,demand,min_grade,min_rsl,price_per_unit,anti_rejection_threshold,penalty_unmet,sector_mode,sku_code,order_type
+KC-001,Customer_Corp_1 (Istanbul),Oatmeal Biscuit,Modern Retail,50,A,5,108000,0.7,3500,agro_dc,SKU-BKR-OATMEALB,B2B_Sales
+KC-002,Customer_Corp_2 (Istanbul),Kiwi,Food Processing,44,C,1,110400,0.45,1500,agro_dc,SKU-FRV-KIWI,Salvage_Processing
+KC-003,Customer_Corp_3 (Izmir),Blueberries,Food Processing,24,C,1,184000,0.45,1500,agro_dc,SKU-FRV-BLUEBERR,Salvage_Processing
+KC-004,Customer_Corp_4 (Ankara),Chocolate Biscuit,Horeca,69,B,3,100000,0.55,2500,agro_dc,SKU-BKR-CHOCOLAT,B2B_Sales
+KC-005,Customer_Corp_5 (Ankara),Arabica Coffee,Food Processing,83,C,1,386400,0.45,1500,agro_dc,SKU-BEV-ARABICAC,Salvage_Processing
+KC-006,Customer_Corp_6 (Ankara),Pineapple,Horeca,81,B,3,70000,0.55,2500,agro_dc,SKU-FRV-PINEAPPL,B2B_Sales
+KC-007,Customer_Corp_7 (Istanbul),Black Coffee,Food Processing,94,C,1,276000,0.45,1500,agro_dc,SKU-BEV-BLACKCOF,Salvage_Processing
+KC-008,Customer_Corp_8 (Antalya),Feta Cheese,Horeca,95,B,3,140000,0.55,2500,agro_dc,SKU-DRY-FETACHEE,B2B_Sales
+KC-009,Customer_Corp_9 (Istanbul),Swiss Cheese,Horeca,93,B,3,160000,0.5,3500,agro_dc,SKU-DRY-SWISSCHE,B2B_Sales
+KC-010,Customer_Corp_10 (Antalya),Strawberries,Horeca,50,B,3,122000,0.55,2500,agro_dc,SKU-FRV-STRAWBER,B2B_Sales
+KC-011,Customer_Corp_11 (Bursa),Pear,Horeca,92,B,3,90000,0.55,2500,agro_dc,SKU-FRV-PEAR,B2B_Sales
+KC-012,Customer_Corp_12 (Istanbul),Sweet Potato,Modern Retail,98,A,5,43200,0.7,3500,agro_dc,SKU-FRV-SWEETPOT,B2B_Sales
+KC-013,Customer_Corp_13 (Istanbul),Mackerel,Horeca,66,B,3,150000,0.55,2500,agro_dc,SKU-SEA-MACKEREL,B2B_Sales
+KC-014,Customer_Corp_14 (Istanbul),Black Coffee,Horeca,89,B,3,300000,0.55,2500,agro_dc,SKU-BEV-BLACKCOF,B2B_Sales
+KC-015,Customer_Corp_15 (Ankara),Grapes,Food Processing,59,C,1,101200,0.45,1500,agro_dc,SKU-FRV-GRAPES,Salvage_Processing
+KC-016,Customer_Corp_16 (Ankara),Digestive Biscuit,Horeca,72,B,3,80000,0.55,2500,agro_dc,SKU-BKR-DIGESTIV,B2B_Sales
+KC-017,Customer_Corp_17 (Antalya),Bell Pepper,Food Processing,73,C,1,80960,0.45,1500,agro_dc,SKU-FRV-BELLPEPP,Salvage_Processing
+KC-018,Customer_Corp_18 (Antalya),White Tea,Modern Retail,89,A,5,540000,0.7,3500,agro_dc,SKU-BEV-WHITETEA,B2B_Sales
+KC-019,Customer_Corp_19 (Istanbul),Carrot,Food Processing,44,C,1,26680,0.45,1500,agro_dc,SKU-FRV-CARROT,Salvage_Processing
+KC-020,Customer_Corp_20 (Antalya),Yogurt,Food Processing,49,C,1,32200,0.45,1500,agro_dc,SKU-DRY-YOGURT,Salvage_Processing
+KC-021,Customer_Corp_21 (Ankara),Cauliflower,Horeca,92,B,3,49600,0.5,3500,agro_dc,SKU-FRV-CAULIFLO,B2B_Sales
+KC-022,Customer_Corp_22 (Antalya),Mango,Food Processing,52,C,1,92000,0.45,1500,agro_dc,SKU-FRV-MANGO,Salvage_Processing
+KC-023,Customer_Corp_23 (Bursa),Egg (Duck),Food Processing,77,C,1,18400,0.5,3500,agro_dc,SKU-DRY-EGGDUCK,Salvage_Processing
+KC-024,Customer_Corp_24 (Ankara),Pineapple,Horeca,80,B,3,70000,0.55,2500,agro_dc,SKU-FRV-PINEAPPL,B2B_Sales
+KC-025,Customer_Corp_25 (Bursa),Multigrain Bread,Food Processing,73,C,1,58880,0.5,2500,agro_dc,SKU-BKR-MULTIGRA,Salvage_Processing
+KC-026,Customer_Corp_26 (Antalya),Potato,Food Processing,96,C,1,22080,0.45,1500,agro_dc,SKU-FRV-POTATO,Salvage_Processing
+KC-027,Customer_Corp_27 (Izmir),Orange,Horeca,86,B,3,60000,0.55,2500,agro_dc,SKU-FRV-ORANGE,B2B_Sales
+KC-028,Customer_Corp_28 (Istanbul),Haddock,Modern Retail,86,A,5,194400,0.7,3500,agro_dc,SKU-SEA-HADDOCK,B2B_Sales
+KC-029,Customer_Corp_29 (Ankara),Peach,Horeca,36,B,3,80000,0.55,2500,agro_dc,SKU-FRV-PEACH,B2B_Sales
+KC-030,Customer_Corp_30 (Bursa),Egg (Goose),Horeca,76,B,3,50000,0.5,3500,agro_dc,SKU-DRY-EGGGOOSE,B2B_Sales
+KC-031,Customer_Corp_31 (Izmir),Halibut,Horeca,74,B,3,400000,0.55,2500,agro_dc,SKU-SEA-HALIBUT,B2B_Sales
+KC-032,Customer_Corp_32 (Izmir),Cheddar Cheese,Food Processing,30,C,1,165600,0.45,1500,agro_dc,SKU-DRY-CHEDDARC,Salvage_Processing

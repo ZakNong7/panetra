@@ -1,0 +1,266 @@
+{
+  "metadata": {
+    "judul": "Data Parameter Pascapanen Sayuran (Kubis, Wortel, Tomat, Cabai, Kentang)",
+    "deskripsi": "Dataset terstruktur parameter penyimpanan pascapanen meliputi suhu optimal, kelembapan relatif (RH), sensitivitas & produksi etilen, batas chilling injury, umur simpan (hari), dan aturan kompatibilitas ruang simpan.",
+    "tanggal_kompilasi": "2026-12-22",
+    "satuan": {
+      "suhu": "derajat Celcius (°C)",
+      "kelembapan_relatif": "persen (%)",
+      "umur_simpan": "hari"
+    },
+    "sumber_rujukan": [
+      {
+        "id": "USDA_HB66_2016",
+        "sitasi": "Gross, K. C., Wang, C. Y., & Saltveit, M. (Eds.). (2016). The Commercial Storage of Fruits, Vegetables, and Florist and Nursery Stocks. Agriculture Handbook Number 66. United States Department of Agriculture (USDA), Agricultural Research Service."
+      },
+      {
+        "id": "UCDAVIS_PF",
+        "sitasi": "Cantwell, M., & Suslow, T. V. Produce Facts: Recommendations for Maintaining Postharvest Quality (Cabbage, Carrots, Tomato, Bell & Chile Peppers, Potato). Postharvest Technology Center, University of California, Davis."
+      },
+      {
+        "id": "FAO_KITINOJA_KADER_2003",
+        "sitasi": "Kitinoja, L., & Kader, A. A. (2002, rev. 2003). Small-Scale Postharvest Handling Practices: A Manual for Horticultural Crops (4th Edition). Postharvest Horticulture Series No. 8E, UC Davis & FAO."
+      },
+      {
+        "id": "KEMENTAN_ID",
+        "sitasi": "Balai Penelitian Tanaman Sayuran (Balitsa Lembang) & Balai Besar Penelitian dan Pengembangan Pascapanen Pertanian (BB Pascapanen), Kementerian Pertanian RI; serta literatur Jurnal Penelitian Pascapanen Pertanian & Jurnal Hortikultura."
+      }
+    ]
+  },
+  "zona_kompatibilitas_simpan": [
+    {
+      "zona_id": "ZONA_1_DINGIN_BEBAS_ETILEN",
+      "nama": "Zona Dingin Kelembapan Sangat Tinggi (Bebas Etilen)",
+      "suhu_c": { "min": 0, "max": 2 },
+      "rh_persen": { "min": 95, "max": 100 },
+      "komoditas_cocok": ["kubis", "wortel"],
+      "larangan": "Jangan digabung dengan tomat matang atau buah klimakterik penghasil etilen tinggi."
+    },
+    {
+      "zona_id": "ZONA_2_SEJUK",
+      "nama": "Zona Sejuk (Sensitif Dingin Ringan)",
+      "suhu_c": { "min": 7, "max": 10 },
+      "rh_persen": { "min": 90, "max": 95 },
+      "komoditas_cocok": ["cabai", "kentang"],
+      "larangan": "Kentang tetap disarankan ruang terpisah yang gelap total (mencegah penghijauan/solanin) dan terpisah dari produk penyerap bau."
+    },
+    {
+      "zona_id": "ZONA_3_SEDANG_PENGHASIL_ETILEN",
+      "nama": "Zona Sedang (Sensitif Dingin & Penghasil Etilen)",
+      "suhu_c": { "min": 10, "max": 15 },
+      "rh_persen": { "min": 90, "max": 95 },
+      "komoditas_cocok": ["tomat"],
+      "larangan": "Wajib dipisah dari kubis (memicu penguningan/absisi daun) dan wortel (memicu rasa pahit isocoumarin)."
+    }
+  ],
+  "komoditas": [
+    {
+      "id": "kubis",
+      "nama_indonesia": "Kubis / Kol",
+      "nama_inggris": "Cabbage",
+      "nama_ilmiah": "Brassica oleracea var. capitata",
+      "kategori": "Sayuran Daun / Krop",
+      "klimakterik": false,
+      "suhu_penyimpanan_c": {
+        "optimal_min": 0.0,
+        "optimal_max": 1.0,
+        "ideal": 0.0,
+        "kisaran_cold_storage_lokal_max": 4.0,
+        "sensitif_chilling_injury": false,
+        "batas_bawah_kritis_c": -0.8,
+        "catatan_suhu": "Toleran suhu mendekati titik beku (titik beku sekitar -0,8 s.d. -0,9 °C). Sirkulasi udara baik diperlukan untuk membuang panas respirasi."
+      },
+      "kelembapan_relatif_rh_persen": {
+        "optimal_min": 98,
+        "optimal_max": 100,
+        "minimal_praktis": 95
+      },
+      "etilen": {
+        "tingkat_produksi": "Sangat Rendah",
+        "sensitivitas": "Tinggi",
+        "kompatibel_dengan_penghasil_etilen": false,
+        "dampak_paparan": "Mempercepat penguningan daun, absisi (kerontokan daun luar), dan penuaan jaringan."
+      },
+      "umur_simpan_hari": {
+        "optimal_min": 21,
+        "optimal_max": 180,
+        "detail_per_kondisi": [
+          { "kondisi": "Kultivar panen awal (early-crop) pada 0 °C, RH 98-100%", "min_hari": 21, "max_hari": 42 },
+          { "kondisi": "Kultivar simpan (late-crop) pada 0 °C, RH 98-100%", "min_hari": 150, "max_hari": 180 },
+          { "kondisi": "Cold storage lokal Indonesia (0-5 °C, RH 90-95%)", "min_hari": 21, "max_hari": 30 },
+          { "kondisi": "Suhu ruang tropis (28-30 °C)", "min_hari": 3, "max_hari": 5 }
+        ]
+      },
+      "zona_simpan_rekomendasi": "ZONA_1_DINGIN_BEBAS_ETILEN",
+      "penanganan_khusus": "Lakukan prapendinginan (pre-cooling) segera setelah panen dan hindari penumpukan gas etilen melalui ventilasi memadai.",
+      "referensi_id": ["USDA_HB66_2016", "UCDAVIS_PF", "FAO_KITINOJA_KADER_2003", "KEMENTAN_ID"]
+    },
+    {
+      "id": "wortel",
+      "nama_indonesia": "Wortel",
+      "nama_inggris": "Carrot",
+      "nama_ilmiah": "Daucus carota",
+      "kategori": "Sayuran Akar / Umbi Akar",
+      "klimakterik": false,
+      "suhu_penyimpanan_c": {
+        "optimal_min": 0.0,
+        "optimal_max": 1.0,
+        "ideal": 0.0,
+        "kisaran_cold_storage_lokal_max": 4.0,
+        "sensitif_chilling_injury": false,
+        "batas_bawah_kritis_c": null,
+        "catatan_suhu": "Prapendinginan cepat mendekati 0 °C sangat krusial untuk mempertahankan kerenyahan dan mencegah susut bobot."
+      },
+      "kelembapan_relatif_rh_persen": {
+        "optimal_min": 98,
+        "optimal_max": 100,
+        "minimal_praktis": 95
+      },
+      "etilen": {
+        "tingkat_produksi": "Sangat Rendah",
+        "sensitivitas": "Rendah (fisiologis) / Sensitif Mutu Rasa",
+        "ambang_kritis_ppm": 0.1,
+        "kompatibel_dengan_penghasil_etilen": false,
+        "dampak_paparan": "Paparan etilen eksogen serendah 0,1-0,5 ppm memicu biosintesis isocoumarin yang menyebabkan rasa pahit."
+      },
+      "umur_simpan_hari": {
+        "optimal_min": 120,
+        "optimal_max": 270,
+        "detail_per_kondisi": [
+          { "kondisi": "Wortel tanpa daun (topped, matang) pada 0 °C, RH 98-100%", "min_hari": 120, "max_hari": 270 },
+          { "kondisi": "Wortel berdaun (bunched) pada 0 °C, RH 98-100%", "min_hari": 10, "max_hari": 14 },
+          { "kondisi": "Cold storage lokal Indonesia (0-5 °C, RH 90-95%)", "min_hari": 14, "max_hari": 30 },
+          { "kondisi": "Suhu ruang tropis (28-30 °C)", "min_hari": 3, "max_hari": 7 }
+        ]
+      },
+      "zona_simpan_rekomendasi": "ZONA_1_DINGIN_BEBAS_ETILEN",
+      "penanganan_khusus": "Potong pangkal daun (topping) dan bersihkan kotoran sebelum penyimpanan untuk menekan transpirasi.",
+      "referensi_id": ["USDA_HB66_2016", "UCDAVIS_PF", "FAO_KITINOJA_KADER_2003", "KEMENTAN_ID"]
+    },
+    {
+      "id": "tomat",
+      "nama_indonesia": "Tomat",
+      "nama_inggris": "Tomato",
+      "nama_ilmiah": "Solanum lycopersicum",
+      "kategori": "Sayuran Buah",
+      "klimakterik": true,
+      "suhu_penyimpanan_c": {
+        "optimal_min": 10.0,
+        "optimal_max": 15.0,
+        "ideal": 12.5,
+        "tahap_hijau_matang": { "min": 13.0, "max": 15.0 },
+        "tahap_matang_keras": { "min": 10.0, "max": 13.0 },
+        "sensitif_chilling_injury": true,
+        "batas_bawah_kritis_c": 10.0,
+        "catatan_suhu": "Suhu < 10 °C (atau < 12,5 °C pada tomat hijau matang) memicu chilling injury: gagal matang, warna tidak merata, tekstur lembek, cita rasa hilang, dan rentan busuk."
+      },
+      "kelembapan_relatif_rh_persen": {
+        "optimal_min": 90,
+        "optimal_max": 95,
+        "minimal_praktis": 85
+      },
+      "etilen": {
+        "tingkat_produksi": "Sedang - Tinggi (saat matang)",
+        "sensitivitas": "Tinggi (pada fase hijau matang)",
+        "kompatibel_dengan_penghasil_etilen": true,
+        "dampak_paparan": "Buah klimakterik; etilen mempercepat pematangan, perubahan warna merah, dan pelunakan jaringan."
+      },
+      "umur_simpan_hari": {
+        "optimal_min": 4,
+        "optimal_max": 21,
+        "detail_per_kondisi": [
+          { "kondisi": "Tomat hijau matang (mature-green) pada 13-15 °C, RH 90-95%", "min_hari": 7, "max_hari": 21 },
+          { "kondisi": "Tomat matang keras (firm-ripe) pada 10-13 °C, RH 90-95%", "min_hari": 4, "max_hari": 7 },
+          { "kondisi": "Penyimpanan dingin lokal (~15 °C + MAP / edible coating)", "min_hari": 11, "max_hari": 16 },
+          { "kondisi": "Suhu ruang tropis (28-29 °C)", "min_hari": 4, "max_hari": 7 }
+        ]
+      },
+      "zona_simpan_rekomendasi": "ZONA_3_SEDANG_PENGHASIL_ETILEN",
+      "penanganan_khusus": "Hindari kerusakan mekanis (benturan/tekanan) saat pengemasan dan pisahkan dari sayuran daun/akar yang sensitif etilen.",
+      "referensi_id": ["USDA_HB66_2016", "UCDAVIS_PF", "FAO_KITINOJA_KADER_2003", "KEMENTAN_ID"]
+    },
+    {
+      "id": "cabai",
+      "nama_indonesia": "Cabai (Merah / Besar / Rawit)",
+      "nama_inggris": "Chili Pepper / Bell Pepper",
+      "nama_ilmiah": "Capsicum annuum / Capsicum frutescens",
+      "kategori": "Sayuran Buah",
+      "klimakterik": false,
+      "suhu_penyimpanan_c": {
+        "optimal_min": 7.0,
+        "optimal_max": 10.0,
+        "ideal": 7.5,
+        "sensitif_chilling_injury": true,
+        "batas_bawah_kritis_c": 7.0,
+        "catatan_suhu": "Suhu < 7 °C dalam durasi panjang memicu chilling injury (pitting/cekungan kulit, pencokelatan biji, bercak berair, dan serangan jamur)."
+      },
+      "kelembapan_relatif_rh_persen": {
+        "optimal_min": 90,
+        "optimal_max": 95,
+        "minimal_praktis": 90
+      },
+      "etilen": {
+        "tingkat_produksi": "Sangat Rendah - Rendah",
+        "sensitivitas": "Rendah - Sedang (bervariasi antar kultivar)",
+        "kompatibel_dengan_penghasil_etilen": false,
+        "dampak_paparan": "Paparan jangka panjang dapat mempercepat perubahan warna prematur, pelunakan, dan penguningan kelopak."
+      },
+      "umur_simpan_hari": {
+        "optimal_min": 14,
+        "optimal_max": 35,
+        "detail_per_kondisi": [
+          { "kondisi": "Cold storage standar (7-10 °C, RH 90-95%)", "min_hari": 14, "max_hari": 21 },
+          { "kondisi": "Kondisi optimal (7,5 °C, RH >95% / kemasan MAP)", "min_hari": 21, "max_hari": 35 },
+          { "kondisi": "Cold storage lokal Indonesia (10 °C + plastik LDPE/PP)", "min_hari": 14, "max_hari": 29 },
+          { "kondisi": "Suhu ruang tropis (28-30 °C)", "min_hari": 3, "max_hari": 6 }
+        ]
+      },
+      "zona_simpan_rekomendasi": "ZONA_2_SEJUK",
+      "penanganan_khusus": "Gunakan kemasan berventilasi atau plastik perforasi untuk menjaga kelembapan tanpa menyebabkan kondensasi air berlebih.",
+      "referensi_id": ["USDA_HB66_2016", "UCDAVIS_PF", "FAO_KITINOJA_KADER_2003", "KEMENTAN_ID"]
+    },
+    {
+      "id": "kentang",
+      "nama_indonesia": "Kentang",
+      "nama_inggris": "Potato",
+      "nama_ilmiah": "Solanum tuberosum",
+      "kategori": "Sayuran Umbi Batang",
+      "klimakterik": false,
+      "suhu_penyimpanan_c": {
+        "optimal_min": 4.0,
+        "optimal_max": 10.0,
+        "ideal": 7.0,
+        "tahap_konsumsi_segar": { "min": 4.0, "max": 10.0 },
+        "tahap_olahan_goreng_keripik": { "min": 10.0, "max": 15.0 },
+        "curing_awal": { "suhu_min": 15.0, "suhu_max": 20.0, "rh_min": 90, "rh_max": 95, "durasi_hari_min": 5, "durasi_hari_max": 10 },
+        "sensitif_chilling_injury": true,
+        "batas_bawah_kritis_c": 4.0,
+        "catatan_suhu": "Suhu < 4 °C memicu low-temperature sweetening (konversi pati menjadi gula) sehingga rasa terlalu manis dan cepat cokelat/gosong saat digoreng."
+      },
+      "kelembapan_relatif_rh_persen": {
+        "optimal_min": 90,
+        "optimal_max": 95,
+        "minimal_praktis": 90
+      },
+      "etilen": {
+        "tingkat_produksi": "Sangat Rendah",
+        "sensitivitas": "Rendah",
+        "kompatibel_dengan_penghasil_etilen": false,
+        "dampak_paparan": "Tidak sangat sensitif secara struktural, namun paparan etilen eksogen tak terkendali dapat meningkatkan laju respirasi, susut bobot ringan, atau memengaruhi dormansi."
+      },
+      "umur_simpan_hari": {
+        "optimal_min": 150,
+        "optimal_max": 300,
+        "detail_per_kondisi": [
+          { "kondisi": "Kentang matang pasca-curing (4-10 °C, RH 90-95%)", "min_hari": 150, "max_hari": 300 },
+          { "kondisi": "Kentang panen awal / muda (early-crop)", "min_hari": 30, "max_hari": 60 },
+          { "kondisi": "Kentang olahan/keripik (10-15 °C, RH 90-95%)", "min_hari": 60, "max_hari": 150 },
+          { "kondisi": "Suhu ruang tropis (tergantung dormansi kultivar)", "min_hari": 14, "max_hari": 30 }
+        ]
+      },
+      "zona_simpan_rekomendasi": "ZONA_2_SEJUK",
+      "penanganan_khusus": "Wajib curing 5-10 hari (15-20 °C, RH 90-95%) untuk penyembuhan luka kulit, simpan di ruang gelap total agar tidak menghijau (solanin), dan jauhkan dari produk penyerap bau.",
+      "referensi_id": ["USDA_HB66_2016", "UCDAVIS_PF", "FAO_KITINOJA_KADER_2003", "KEMENTAN_ID"]
+    }
+  ]
+}

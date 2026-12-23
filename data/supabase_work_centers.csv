@@ -1,0 +1,3 @@
+code,name,plant_code,max_hours_per_shift,max_capacity_kg_per_shift,hourly_operating_cost,is_active
+LINE-SAUCE-01,Lini Pemasakan & Sterilisasi Saus,PLANT-BDG-01,8.0,2500.0,350000,true
+LINE-UHT-02,Lini Pasteurisasi & Filling UHT,PLANT-BDG-01,8.0,2200.0,420000,true

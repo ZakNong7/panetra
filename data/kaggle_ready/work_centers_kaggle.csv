@@ -1,0 +1,6 @@
+code,name,plant_code,max_hours_per_shift,max_capacity_kg_per_shift,hourly_operating_cost,is_active
+WC-M01,Lini Mesin M01 - Grinding (212 log historis),PLANT-KAG-01,7.13,1440.33,305348,true
+WC-M02,Lini Mesin M02 - Drilling (210 log historis),PLANT-KAG-01,7.13,1546.6,304296,true
+WC-M03,Lini Mesin M03 - Lathe (186 log historis),PLANT-KAG-01,7.15,1515.16,316451,true
+WC-M04,Lini Mesin M04 - Grinding (199 log historis),PLANT-KAG-01,7.11,1501.58,308453,true
+WC-M05,Lini Mesin M05 - Milling (193 log historis),PLANT-KAG-01,7.14,1567.2,305468,true

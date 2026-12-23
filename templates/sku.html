@@ -1,0 +1,10 @@
+{% extends "base.html" %}{% block body %}
+<header class="top"><h1>SKU &amp; BOM</h1></header>
+<div class="cards">{% for k, s in SKU.items() %}<section class="card"><div class="row"><h2>{{ s.nama }}</h2><span class="muted">{{ k }}</span></div>
+<p class="muted">Harga {{ s.harga|rp }}/kg · umur simpan {{ s.umur }} hari</p>
+<table><thead><tr><th>Bahan (BOM per unit)</th><th>Jumlah</th></tr></thead><tbody>{% for b in s.bom %}<tr><td>{{ b[0] }}</td><td>{{ b[1] }} {{ b[2] }}</td></tr>{% endfor %}</tbody></table></section>{% endfor %}</div>
+<details class="card" id="tambah"><summary>+ Tambah SKU</summary><form method="post" action="/sku/tambah" class="form">
+<input name="kode" placeholder="Kode (mis. JUS)" required><input name="nama" placeholder="Nama produk" required>
+<input name="harga" type="number" step="any" placeholder="Harga per kg" required><input name="umur" type="number" placeholder="Umur simpan (hari)" required>
+<textarea name="bom" rows="3" placeholder="BOM, satu baris per bahan: nama,jumlah,satuan&#10;Mangga segar,1.2,kg"></textarea><button class="btn pri">Simpan SKU</button></form></details>
+{% endblock %}

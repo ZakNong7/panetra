@@ -3,125 +3,203 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PANETRA - Decision Intelligence for Perishable Produce</title>
+  <title>PANETRA - Hybrid Manufacturing ERP &amp; Decision Intelligence</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@500;600&display=swap">
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <script src="https://unpkg.com/lucide@latest"></script>
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap');
-    body { font-family: 'Plus Jakarta Sans', sans-serif; }
-    .badge-critical { background-color: #fee2e2; color: #b91c1c; border: 1px solid #fca5a5; }
-    .badge-warning { background-color: #fef3c7; color: #b45309; border: 1px solid #fcd34d; }
-    .badge-safe { background-color: #dcfce7; color: #15803d; border: 1px solid #86efac; }
-    .glass-card { background: #ffffff; border: 1px solid #e2e8f0; box-shadow: 0 2px 4px 0 rgba(0, 0, 0, 0.04); }
+    :root {
+      --bg: #fbf7ee;
+      --card: #ffffff;
+      --ink: #0f2a31;
+      --mut: #566d74;
+      --line: #efe6d6;
+      --pri: #a94a00;
+      --side-a: #173f2a;
+      --side-b: #2c6b3f;
+      --mango-1: #ffd54a;
+      --mango-2: #ffb229;
+      --mango-3: #ff8f2e;
+      --mango-ink: #3a1f00;
+      --crit: #b4231c;
+      --critbg: #fde9e7;
+      --warn: #9a5b00;
+      --warnbg: #fff1cc;
+      --safe: #1b6b45;
+      --safebg: #e2f3e8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Manrope', system-ui, sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(900px 420px at 100% 0, #ffe7a8 0, transparent 60%),
+        radial-gradient(700px 420px at 20% 100%, #e1f0cf 0, transparent 60%),
+        var(--bg);
+      background-attachment: fixed;
+      min-height: 100vh;
+    }
+    .font-mono { font-family: 'IBM Plex Mono', monospace; }
+    .panetra-layout { display: flex; min-height: 100vh; }
+    .panetra-side {
+      width: 214px;
+      flex-shrink: 0;
+      background: linear-gradient(170deg, var(--side-a), var(--side-b));
+      color: #fff;
+      padding: 20px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+      z-index: 40;
+    }
+    .panetra-brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.25rem; padding: 0 6px; letter-spacing: -0.02em; }
+    .panetra-nav { display: flex; flex-direction: column; gap: 4px; }
+    .panetra-nav a, .panetra-nav button {
+      display: flex; align-items: center; gap: 10px; width: 100%; text-align: left;
+      padding: 10px 13px; border-radius: 10px; color: #cfe6d6; font-size: 0.87rem; font-weight: 600;
+      transition: background 0.18s, transform 0.18s; cursor: pointer; background: transparent; border: 0;
+    }
+    .panetra-nav a:hover, .panetra-nav button:hover { background: rgba(255,255,255,0.12); transform: translateX(2px); color: #fff; }
+    .panetra-nav a.on, .panetra-nav button.on {
+      background: rgba(255,255,255,0.16);
+      box-shadow: inset 4px 0 0 #ffc233;
+      color: #fff;
+      font-weight: 800;
+    }
+    .panetra-side-info { margin-top: auto; display: flex; flex-direction: column; gap: 8px; }
+    .panetra-clock { padding: 0 8px 6px; color: #cfe6d6; font-size: 0.78rem; display: flex; flex-direction: column; gap: 1px; }
+    .panetra-clock b { font-size: 1.85rem; line-height: 1.1; color: #fff; font-family: 'IBM Plex Mono', monospace; font-weight: 600; }
+    .panetra-side-pill {
+      display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 12px;
+      background: rgba(255,255,255,0.11); font-size: 0.78rem; color: #eaf5ee; text-decoration: none;
+    }
+    .panetra-side-pill b { font-size: 1.25rem; color: #ffc233; min-width: 1.3em; font-family: 'IBM Plex Mono', monospace; }
+    .panetra-hero {
+      background: linear-gradient(115deg, var(--mango-1), var(--mango-2) 55%, var(--mango-3));
+      color: var(--mango-ink);
+      border-radius: 20px;
+      padding: 20px 24px;
+      box-shadow: 0 14px 30px -16px #e07b00;
+    }
+    .panetra-hero-btn {
+      background: rgba(255,255,255,0.58);
+      color: var(--mango-ink);
+      border: 1px solid rgba(58,31,0,0.18);
+      font-weight: 700;
+      border-radius: 10px;
+      transition: transform 0.15s, filter 0.15s;
+    }
+    .panetra-hero-btn:hover { filter: brightness(1.04); transform: translateY(-1px); }
+    .panetra-hero-pri {
+      background: var(--side-a);
+      color: #fff;
+      border: 1px solid var(--side-a);
+      font-weight: 800;
+      border-radius: 10px;
+      box-shadow: 0 8px 18px -10px rgba(23,63,42,0.7);
+      transition: transform 0.15s, filter 0.15s;
+    }
+    .panetra-hero-pri:hover { filter: brightness(1.1); transform: translateY(-1px); }
+    .badge-critical { background-color: var(--critbg); color: var(--crit); border: 1px solid #f7b8b3; }
+    .badge-warning { background-color: var(--warnbg); color: var(--warn); border: 1px solid #f3d27d; }
+    .badge-safe { background-color: var(--safebg); color: var(--safe); border: 1px solid #a9dec0; }
+    .glass-card { background: #ffffff; border: 1px solid var(--line); box-shadow: 0 8px 24px -18px rgba(15,58,68,0.45); border-radius: 18px; }
+    .kpi-var { background: #ffffff; border: 1px solid #f3d27d; border-left: 5px solid #d97706; }
+    .kpi-vp { background: linear-gradient(135deg, #1f5a30, #347a3c); color: #fff; border: 0; }
+    .kpi-loss { background: linear-gradient(135deg, #9a4200, #c25a00); color: #fff; border: 0; }
+    .kpi-time { background: linear-gradient(135deg, #7a2e3a, #a8434a); color: #fff; border: 0; }
     .modal-backdrop { background-color: rgba(15, 23, 42, 0.55); backdrop-filter: blur(4px); }
+    @media (max-width: 960px) {
+      .panetra-layout { flex-direction: column; }
+      .panetra-side { width: 100%; height: auto; position: static; flex-direction: row; flex-wrap: wrap; align-items: center; }
+      .panetra-nav { flex-direction: row; flex-wrap: wrap; }
+      .panetra-side-info { display: none; }
+    }
   </style>
 </head>
-<body class="bg-slate-50/80 text-slate-800 min-h-screen">
+<body class="text-slate-800 min-h-screen">
 
   <!-- Floating Toast Notifications -->
   <div id="toastContainer" class="fixed top-5 right-5 z-50 flex flex-col space-y-3 pointer-events-none"></div>
 
-  <!-- Top Navigation Bar (Clean Single-Line Layout, No Awkward Wrapping) -->
-  <header class="bg-white border-b border-slate-200 sticky top-0 z-40 shadow-sm">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex items-center justify-between gap-3">
-      
-      <!-- Brand & Facility Context -->
-      <div class="flex items-center space-x-3 flex-shrink-0">
-        <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-emerald-600 to-teal-500 flex items-center justify-center text-white font-extrabold text-xl shadow-md shadow-emerald-200 flex-shrink-0">
-          P
+  <div class="panetra-layout">
+    <!-- Left Emerald Navigation Sidebar (New PANETRA UI Design) -->
+    <aside class="panetra-side">
+      <a class="panetra-brand" href="#">
+        <svg viewBox="0 0 48 48" width="34" height="34" aria-hidden="true">
+          <rect width="48" height="48" rx="12" fill="#0f3a44"/>
+          <path d="M24 9a15 15 0 1 1-15 15" fill="none" stroke="#ffc233" stroke-width="3.5" stroke-linecap="round"/>
+          <path d="M17 31c0-9 5-13 14-13 0 9-4 14-14 13z" fill="#ffffff"/>
+        </svg>
+        <span>PANETRA</span>
+      </a>
+      <nav class="panetra-nav">
+        <a href="#topDashboard" class="on"><i data-lucide="layout-dashboard" class="w-4 h-4"></i>Dashboard</a>
+        <button type="button" onclick="openOrdersModal()"><i data-lucide="shopping-bag" class="w-4 h-4"></i>Pesanan <span id="navOrdersBadge" class="ml-auto px-1.5 py-0.5 bg-amber-300 text-amber-950 rounded-full text-[10px] font-extrabold">12</span></button>
+        <a href="#workOrdersSection"><i data-lucide="factory" class="w-4 h-4"></i>Produksi &amp; BOM</a>
+        <a href="#retentionSection"><i data-lucide="warehouse" class="w-4 h-4"></i>Stok &amp; QC</a>
+        <a href="#storageZoningSection"><i data-lucide="thermometer" class="w-4 h-4"></i>Tata Letak &amp; Suhu</a>
+        <button type="button" id="btnOpenHistoryModal"><i data-lucide="history" class="w-4 h-4"></i>Riwayat DB</button>
+        <button type="button" onclick="openAlgorithmModal()"><i data-lucide="cpu" class="w-4 h-4"></i>Logika MILP</button>
+      </nav>
+      <div class="panetra-side-info">
+        <div class="panetra-clock">
+          <b id="sidebarClock">06:00</b>
+          <span id="operationalDateText">23 Sep 2026 &bull; Shift Pagi</span>
+          <span id="dataFreshnessBadge" class="mt-1 inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-900/60 text-emerald-200 border border-emerald-400/30 w-fit">
+            <i data-lucide="check-circle" class="w-3 h-3 mr-1"></i> Data Terverifikasi
+          </span>
         </div>
+        <a href="#dispatchSection" class="panetra-side-pill"><b id="sidebarCritCount">0</b><span>lot kritis (&le; 2 hari)</span></a>
+        <a href="#retentionSection" class="panetra-side-pill"><b id="sidebarQcCount">0</b><span>kg dikunci QC</span></a>
+      </div>
+    </aside>
+
+    <!-- Main Container -->
+    <main id="topDashboard" class="flex-1 min-w-0 px-5 sm:px-7 py-5 space-y-5 max-w-[1320px] mx-auto w-full">
+
+      <!-- Mango Gradient Hero Header -->
+      <header class="panetra-hero flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div>
-          <div class="flex items-center space-x-2">
-            <h1 class="text-xl font-extrabold tracking-tight text-slate-900 leading-none">PANETRA</h1>
-            <span class="text-xs bg-emerald-100 text-emerald-800 font-bold px-2 py-0.5 rounded-full border border-emerald-200">v1.1</span>
-            <span class="text-xs bg-slate-100 text-slate-600 font-medium px-2 py-0.5 rounded-md border border-slate-200 hidden sm:inline-flex items-center">
-              <i data-lucide="map-pin" class="w-3 h-3 mr-1 text-emerald-600"></i>DC Cibitung
-            </span>
+          <div class="flex items-center gap-2.5 flex-wrap">
+            <h1 class="text-2xl font-extrabold tracking-tight leading-tight">Pusat Kendali Produksi &amp; Distribusi</h1>
+            <span class="text-[11px] bg-amber-950/15 text-amber-950 font-extrabold px-2.5 py-0.5 rounded-full border border-amber-950/20">v2.0 ERP</span>
           </div>
-          <p class="text-xs text-slate-500 mt-0.5 hidden sm:block">Perishable Supply Chain Decision Intelligence</p>
+          <div class="flex items-center gap-3 flex-wrap mt-1.5 text-xs font-semibold text-amber-950/85">
+            <select id="sectorModeSelect" class="text-xs bg-white/75 text-amber-950 font-bold px-2.5 py-1 rounded-lg border border-amber-950/20 focus:outline-none cursor-pointer" title="Pilih Mode Operasional Sayuran">
+              <option value="agro_dc" selected>Distribution Center Sayuran (5 Inti)</option>
+              <option value="manufacturing_fnb">Pengolahan &amp; Kemas Sayur (ERP)</option>
+            </select>
+            <span>Stok: <strong id="quickStockCount" class="font-extrabold">18 Batch</strong></span>
+            <span>&bull;</span>
+            <span class="cursor-pointer underline decoration-dotted" onclick="openOrdersModal()">Pesanan: <strong id="quickOrderCount" class="font-extrabold">12 Pelanggan</strong></span>
+          </div>
         </div>
-      </div>
 
-      <!-- Action Buttons Toolbar (Tightly Aligned, No Wrapping) -->
-      <div class="flex items-center space-x-2 flex-nowrap flex-shrink-0">
-        <!-- Load Sample Data -->
-        <button id="btnLoadSample" class="inline-flex items-center px-3 py-2 text-xs font-semibold rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200 transition shadow-sm" title="Muat 18 batch dan 12 pesanan standar">
-          <i data-lucide="rotate-ccw" class="w-3.5 h-3.5 mr-1.5 text-slate-500"></i>
-          <span class="hidden md:inline">Reset Data</span>
-          <span class="md:hidden">Reset</span>
-        </button>
-
-        <!-- Upload Manifest CSV -->
-        <label for="csvFileInput" class="inline-flex items-center px-3 py-2 text-xs font-semibold rounded-lg border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 cursor-pointer transition shadow-sm" title="Unggah file manifest inventori gudang">
-          <i data-lucide="upload-cloud" class="w-3.5 h-3.5 mr-1.5 text-slate-500"></i>
-          <span class="hidden md:inline">Upload Stok</span>
-          <span class="md:hidden">Upload</span>
-        </label>
-        <input type="file" id="csvFileInput" accept=".csv" class="hidden" />
-
-        <!-- Manage Orders Button -->
-        <button id="btnOpenOrdersModal" class="inline-flex items-center px-3 py-2 text-xs font-bold rounded-lg border border-indigo-200 bg-indigo-50 text-indigo-700 hover:bg-indigo-100 transition shadow-sm">
-          <i data-lucide="shopping-cart" class="w-3.5 h-3.5 mr-1.5 text-indigo-600"></i>
-          Kelola Pesanan
-          <span id="navOrdersBadge" class="ml-1.5 px-1.5 py-0.2 bg-indigo-600 text-white rounded-full text-[11px] font-bold">12</span>
-        </button>
-
-        <!-- Simulate Next Day (H+1) Button (NEW) -->
-        <button id="btnSimulateNextDay" class="inline-flex items-center px-3 py-2 text-xs font-bold rounded-lg border border-amber-300 bg-gradient-to-r from-amber-50 to-orange-50 text-amber-900 hover:from-amber-100 hover:to-orange-100 transition shadow-sm" title="Simulasi waktu maju 1 hari untuk menguji Auto-Aging dan penanganan human error">
-          <i data-lucide="calendar-plus" class="w-3.5 h-3.5 mr-1.5 text-amber-600"></i>
-          <span class="hidden lg:inline">Simulasi H+1</span>
-          <span class="lg:hidden">H+1</span>
-        </button>
-
-        <!-- Run Optimization Button -->
-        <button id="btnRunOptimize" class="inline-flex items-center px-4 py-2 text-xs font-extrabold rounded-lg bg-gradient-to-r from-emerald-600 to-teal-600 text-white hover:from-emerald-700 hover:to-teal-700 shadow-md shadow-emerald-200 transition flex-shrink-0">
-          <i data-lucide="zap" class="w-3.5 h-3.5 mr-1.5"></i>
-          Jalankan Optimasi
-        </button>
-      </div>
-    </div>
-  </header>
-
-  <!-- Status Bar / Quick DC Summary (Human-Oriented + Real-time Clock + Freshness Indicator) -->
-  <div class="bg-white border-b border-slate-200/80 px-4 sm:px-6 lg:px-8 py-2 text-xs text-slate-600">
-    <div class="max-w-7xl mx-auto flex items-center justify-between flex-wrap gap-2">
-      <div class="flex items-center space-x-3 flex-wrap gap-y-1">
-        <!-- Operational Date & Shift Indicator -->
-        <span class="inline-flex items-center text-slate-700 font-bold bg-slate-100 px-2.5 py-1 rounded-lg border border-slate-200">
-          <i data-lucide="calendar" class="w-3.5 h-3.5 mr-1.5 text-indigo-600"></i>
-          <span id="operationalDateText">23 Sep 2026 &bull; Shift Pagi (06:00 WIB)</span>
-        </span>
-
-        <!-- Freshness Sentinel Badge -->
-        <span id="dataFreshnessBadge" class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-50 text-emerald-800 border border-emerald-200 transition">
-          <i data-lucide="check-circle" class="w-3.5 h-3.5 mr-1.5 text-emerald-600"></i>
-          Data Terverifikasi (Fresh)
-        </span>
-
-        <span class="text-slate-300 hidden md:inline">|</span>
-        <span class="inline-flex items-center text-slate-500 font-medium">
-          <i data-lucide="boxes" class="w-3.5 h-3.5 mr-1 text-slate-400"></i>
-          Stok: <strong id="quickStockCount" class="text-emerald-700 font-bold ml-1">18 Batch</strong>
-        </span>
-        <span class="text-slate-300 hidden md:inline">|</span>
-        <span class="inline-flex items-center text-slate-500 font-medium cursor-pointer hover:text-indigo-600 transition" onclick="openOrdersModal()">
-          <i data-lucide="users" class="w-3.5 h-3.5 mr-1 text-indigo-500"></i>
-          Pesanan: <strong id="quickOrderCount" class="text-indigo-700 font-bold ml-1">12 Pelanggan</strong>
-          <span class="ml-1 text-[11px] underline text-indigo-500">(Kelola)</span>
-        </span>
-      </div>
-      <div>
-        <button onclick="openAlgorithmModal()" class="inline-flex items-center px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold text-xs border border-indigo-200 transition shadow-sm" title="Buka penjelasan formulasi matematika MILP untuk juri">
-          <i data-lucide="cpu" class="w-3.5 h-3.5 mr-1.5 text-indigo-600"></i>
-          Detail Logika MILP (Untuk Juri)
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Main Container -->
-  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+        <div class="flex items-center gap-2 flex-wrap">
+          <button id="btnLoadSample" class="panetra-hero-btn inline-flex items-center px-3 py-2 text-xs" title="Muat data standar">
+            <i data-lucide="rotate-ccw" class="w-3.5 h-3.5 mr-1.5"></i>Reset Data
+          </button>
+          <label for="csvFileInput" class="panetra-hero-btn inline-flex items-center px-3 py-2 text-xs cursor-pointer" title="Unggah file manifest inventori gudang">
+            <i data-lucide="upload-cloud" class="w-3.5 h-3.5 mr-1.5"></i>Upload Stok
+          </label>
+          <input type="file" id="csvFileInput" accept=".csv" class="hidden" />
+          <button id="btnOpenOrdersModal" class="hidden" aria-hidden="true"></button>
+          <button id="btnSimulateNextDay" class="panetra-hero-btn inline-flex items-center px-3 py-2 text-xs" title="Simulasi waktu maju 1 hari (Auto-Aging)">
+            <i data-lucide="calendar-plus" class="w-3.5 h-3.5 mr-1.5"></i>Simulasi H+1
+          </button>
+          <button id="btnRunOptimize" class="panetra-hero-pri inline-flex items-center px-4 py-2 text-xs">
+            <i data-lucide="zap" class="w-3.5 h-3.5 mr-1.5"></i>Jalankan Optimasi
+          </button>
+        </div>
+      </header>
 
     <!-- Stale Data / Auto-Aging Warning Banner (Triggers dynamically when date advances) -->
     <div id="staleDataAlertBanner" class="hidden p-4 rounded-2xl bg-gradient-to-r from-amber-50 via-orange-50 to-amber-50 border border-amber-300 text-amber-950 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4 transition-all">
@@ -151,51 +229,51 @@
       </div>
     </div>
 
-    <!-- KPI Metric Cards (Business & ROI Focused) -->
+    <!-- KPI Metric Cards (New Mango / Emerald Gradient Style) -->
     <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
       <!-- Card 1: Value at Risk -->
-      <div class="glass-card p-5 rounded-2xl border border-slate-200">
+      <div class="glass-card kpi-var p-5">
         <div class="flex items-center justify-between text-slate-500 mb-1.5">
-          <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Value at Risk (VaR)</span>
-          <span class="p-2 rounded-xl bg-amber-50 text-amber-600 border border-amber-200/60"><i data-lucide="alert-triangle" class="w-4 h-4"></i></span>
+          <span class="text-[11px] font-bold uppercase tracking-wider text-amber-800">Value at Risk (VaR)</span>
+          <span class="p-1.5 rounded-lg bg-amber-100 text-amber-700"><i data-lucide="alert-triangle" class="w-4 h-4"></i></span>
         </div>
-        <div class="text-3xl font-extrabold text-slate-900 tracking-tight" id="metricVaR">Rp 0</div>
-        <div class="text-xs text-amber-700 font-semibold mt-1.5 flex items-center" id="metricVaRSub">
-          <i data-lucide="clock" class="w-3.5 h-3.5 mr-1 inline"></i> Total nilai stok kritis & warning
+        <div class="text-2xl font-extrabold text-slate-900 tracking-tight font-mono" id="metricVaR">Rp 0</div>
+        <div class="text-xs text-amber-700 font-semibold mt-1 flex items-center" id="metricVaRSub">
+          <i data-lucide="clock" class="w-3.5 h-3.5 mr-1 inline"></i> Stok kritis &amp; waspada (&le; 4 hari)
         </div>
       </div>
 
       <!-- Card 2: Value Protected -->
-      <div class="glass-card p-5 rounded-2xl border border-emerald-200 bg-gradient-to-br from-emerald-50/60 to-white">
-        <div class="flex items-center justify-between text-emerald-800 mb-1.5">
-          <span class="text-xs font-bold uppercase tracking-wider text-emerald-800">Value Protected</span>
-          <span class="p-2 rounded-xl bg-emerald-100 text-emerald-700 border border-emerald-200"><i data-lucide="shield-check" class="w-4 h-4"></i></span>
+      <div class="glass-card kpi-vp p-5">
+        <div class="flex items-center justify-between text-emerald-100 mb-1.5">
+          <span class="text-[11px] font-bold uppercase tracking-wider">Value Protected</span>
+          <span class="p-1.5 rounded-lg bg-white/15 text-white"><i data-lucide="shield-check" class="w-4 h-4"></i></span>
         </div>
-        <div class="text-3xl font-extrabold text-emerald-700 tracking-tight" id="metricValueProtected">Rp 0</div>
-        <div class="text-xs text-emerald-700 font-bold mt-1.5 flex items-center" id="metricVpSub">
-          <i data-lucide="trending-up" class="w-3.5 h-3.5 mr-1 inline"></i> Penyelamatan Finansial vs Alokasi Manual
+        <div class="text-2xl font-extrabold tracking-tight font-mono" id="metricValueProtected">Rp 0</div>
+        <div class="text-xs text-emerald-100 font-semibold mt-1 flex items-center" id="metricVpSub">
+          <i data-lucide="trending-up" class="w-3.5 h-3.5 mr-1 inline"></i> Selisih nilai vs heuristik FEFO
         </div>
       </div>
 
       <!-- Card 3: Food Loss Diverted -->
-      <div class="glass-card p-5 rounded-2xl border border-slate-200">
-        <div class="flex items-center justify-between text-slate-500 mb-1.5">
-          <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Food Loss Diverted</span>
-          <span class="p-2 rounded-xl bg-teal-50 text-teal-600 border border-teal-200/60"><i data-lucide="leaf" class="w-4 h-4"></i></span>
+      <div class="glass-card kpi-loss p-5">
+        <div class="flex items-center justify-between text-amber-100 mb-1.5">
+          <span class="text-[11px] font-bold uppercase tracking-wider">Food Loss Terhindar</span>
+          <span class="p-1.5 rounded-lg bg-white/15 text-white"><i data-lucide="leaf" class="w-4 h-4"></i></span>
         </div>
-        <div class="text-3xl font-extrabold text-slate-900 tracking-tight" id="metricFoodLossDiverted">0 kg</div>
-        <div class="text-xs text-teal-700 font-semibold mt-1.5" id="metricLossPct">Pengurangan kerugian: 0%</div>
+        <div class="text-2xl font-extrabold tracking-tight font-mono" id="metricFoodLossDiverted">0 kg</div>
+        <div class="text-xs text-amber-100 font-semibold mt-1" id="metricLossPct">Penurunan kerugian: 0%</div>
       </div>
 
-      <!-- Card 4: Dispatch Efficiency (Transformed from raw solver latency) -->
-      <div class="glass-card p-5 rounded-2xl border border-slate-200">
-        <div class="flex items-center justify-between text-slate-500 mb-1.5">
-          <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Waktu Proses Dispatch</span>
-          <span class="p-2 rounded-xl bg-blue-50 text-blue-600 border border-blue-200/60"><i data-lucide="zap" class="w-4 h-4"></i></span>
+      <!-- Card 4: Dispatch Efficiency -->
+      <div class="glass-card kpi-time p-5">
+        <div class="flex items-center justify-between text-rose-100 mb-1.5">
+          <span class="text-[11px] font-bold uppercase tracking-wider">Waktu Hitung Solver</span>
+          <span class="p-1.5 rounded-lg bg-white/15 text-white"><i data-lucide="zap" class="w-4 h-4"></i></span>
         </div>
-        <div class="text-3xl font-extrabold text-slate-900 tracking-tight" id="metricLatency">&lt; 1 Detik</div>
-        <div class="text-xs text-blue-700 font-semibold mt-1.5 flex items-center">
-          <i data-lucide="clock-3" class="w-3.5 h-3.5 mr-1 inline"></i> Otomatis (vs ~2 Jam Alokasi Manual)
+        <div class="text-2xl font-extrabold tracking-tight font-mono" id="metricLatency">&lt; 1 Detik</div>
+        <div class="text-xs text-rose-100 font-semibold mt-1 flex items-center">
+          <i data-lucide="clock-3" class="w-3.5 h-3.5 mr-1 inline"></i> HiGHS MILP (batas 10 dtk)
         </div>
       </div>
     </section>
@@ -269,7 +347,7 @@
             <thead>
               <tr class="border-b border-slate-200 text-slate-500 font-bold text-xs uppercase tracking-wider">
                 <th class="py-3 px-3">Metrik Operasional</th>
-                <th class="py-3 px-3 text-right">Metode Manual / FEFO</th>
+                <th class="py-3 px-3 text-right">Heuristik FEFO</th>
                 <th class="py-3 px-3 text-right text-emerald-700 font-bold">Panetra Decision Intelligence</th>
                 <th class="py-3 px-3 text-right text-indigo-700 font-bold">Dampak Efisiensi</th>
               </tr>
@@ -277,7 +355,7 @@
             <tbody class="divide-y divide-slate-100 font-medium text-slate-700" id="comparisonTableBody">
               <tr class="hover:bg-slate-50/50">
                 <td class="py-3 px-3 flex items-center font-semibold text-slate-800">
-                  <i data-lucide="dollar-sign" class="w-4 h-4 mr-2 text-slate-400"></i> Pendapatan Terjual
+                  <i data-lucide="dollar-sign" class="w-4 h-4 mr-2 text-slate-400"></i> Pendapatan &amp; Produksi WO
                 </td>
                 <td class="py-3 px-3 text-right font-mono" id="compFefoRev">Rp 0</td>
                 <td class="py-3 px-3 text-right font-mono text-emerald-700 font-bold" id="compPanetraRev">Rp 0</td>
@@ -318,7 +396,7 @@
     </div>
 
     <!-- Section 3: Dispatch Copilot (Interactive Decision Table) -->
-    <section class="glass-card p-6 rounded-2xl border border-slate-200 space-y-4">
+    <section id="dispatchSection" class="glass-card p-6 space-y-4">
       <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-100 pb-4">
         <div>
           <div class="flex items-center space-x-2.5">
@@ -375,9 +453,9 @@
               <th class="py-3 px-3">Grade & RSL</th>
               <th class="py-3 px-4">Tujuan Pelanggan</th>
               <th class="py-3 px-3">Channel</th>
-              <th class="py-3 px-4 text-right">Alokasi (kg)</th>
-              <th class="py-3 px-4 text-right">Harga Satuan</th>
-              <th class="py-3 px-4 text-right">Total Nilai</th>
+              <th class="py-3 px-4 text-right whitespace-nowrap">Alokasi (kg)</th>
+              <th class="py-3 px-4 text-right whitespace-nowrap">Harga Satuan</th>
+              <th class="py-3 px-4 text-right whitespace-nowrap">Total Nilai</th>
               <th class="py-3 px-4 text-center">Status Keputusan</th>
               <th class="py-3 px-4 text-center">Aksi Tinjauan</th>
             </tr>
@@ -393,8 +471,44 @@
       </div>
     </section>
 
+    <!-- Manufacturing Work Orders & BOM MRP Section (Dynamic in Manufacturing ERP Mode) -->
+    <section id="workOrdersSection" class="hidden glass-card p-6 rounded-2xl border border-indigo-200 bg-gradient-to-br from-indigo-50/30 to-white space-y-4">
+      <div class="flex items-center justify-between border-b border-indigo-100 pb-3 flex-wrap gap-2">
+        <div class="flex items-center space-x-2.5">
+          <div class="p-1.5 bg-indigo-100 text-indigo-700 rounded-lg">
+            <i data-lucide="factory" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h2 class="text-lg font-bold text-slate-900">Alokasi Material BOM &amp; Work Order Produksi (MRP)</h2>
+            <p class="text-sm text-slate-500">Lot bahan baku <em>perishable</em> dialokasikan ke lini produksi pabrik sebelum melewati batas umur simpan, sambil memblokir lot QC Hold/Quarantine.</p>
+          </div>
+        </div>
+        <div class="flex items-center space-x-2">
+          <span class="text-xs px-3 py-1.5 bg-indigo-100 text-indigo-800 font-bold rounded-xl border border-indigo-200" id="woSummaryBadge">0 Work Orders</span>
+          <span class="text-xs px-3 py-1.5 bg-rose-100 text-rose-800 font-bold rounded-xl border border-rose-200" id="qcBlockedBadge">QC Blocked: 0 kg</span>
+        </div>
+      </div>
+
+      <div class="overflow-x-auto border border-indigo-100 rounded-xl bg-white">
+        <table class="w-full text-left text-sm">
+          <thead>
+            <tr class="bg-indigo-50/70 border-b border-indigo-100 text-slate-600 font-bold text-xs uppercase tracking-wider">
+              <th class="py-3 px-4">Work Order &amp; Produk Jadi</th>
+              <th class="py-3 px-3">Work Center</th>
+              <th class="py-3 px-4">Lot Bahan Baku Terpakai</th>
+              <th class="py-3 px-3">Grade &amp; RSL</th>
+              <th class="py-3 px-4 text-right">Material (kg)</th>
+              <th class="py-3 px-4 text-right">Output Produksi</th>
+              <th class="py-3 px-4 text-right">Nilai Output</th>
+            </tr>
+          </thead>
+          <tbody id="workOrderTableBody" class="divide-y divide-slate-100 text-slate-700"></tbody>
+        </table>
+      </div>
+    </section>
+
     <!-- Section 4: Warehouse Retention & Sisa Stok di Gudang -->
-    <section class="glass-card p-6 rounded-2xl border border-slate-200 space-y-4">
+    <section id="retentionSection" class="glass-card p-6 space-y-4">
       <div class="flex items-center justify-between border-b border-slate-100 pb-3 flex-wrap gap-2">
         <div class="flex items-center space-x-2.5">
           <div class="p-1.5 bg-amber-100 text-amber-700 rounded-lg">
@@ -428,9 +542,190 @@
       </div>
     </section>
 
+    <!-- Section 5: Cold-Chain Storage, Suhu Ideal & Tata Letak Rak (Slotting) -->
+    <section id="storageZoningSection" class="glass-card p-6 space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3 flex-wrap gap-2">
+        <div class="flex items-center space-x-2.5">
+          <div class="p-1.5 bg-teal-100 text-teal-800 rounded-lg">
+            <i data-lucide="thermometer" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h2 class="text-lg font-bold text-slate-900">Tata Letak Rak &amp; Suhu Penyimpanan Sayuran (Cold-Chain Zoning)</h2>
+            <p class="text-sm text-slate-500">Parameter suhu (&deg;C), RH (%), batas <em>chilling injury</em>, &amp; pemisahan gas etilen untuk 5 sayuran inti (Kubis, Wortel, Tomat, Cabai, Kentang) merujuk USDA HB 66, UC Davis, FAO, &amp; Balitsa.</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2 flex-wrap">
+          <span id="storageZoneSummaryBadge" class="text-xs px-3 py-1.5 bg-teal-50 text-teal-800 font-bold rounded-xl border border-teal-200">0 Lot Dipetakan</span>
+          <span id="storageMismatchBadge" class="text-xs px-3 py-1.5 bg-amber-50 text-amber-800 font-bold rounded-xl border border-amber-200">0 Perlu Pindah Zona</span>
+          <button id="btnOpenSkuModal" type="button" class="px-3.5 py-1.5 text-xs font-bold rounded-xl bg-emerald-700 text-white hover:bg-emerald-800 transition flex items-center gap-1.5 shadow-sm cursor-pointer">
+            <i data-lucide="plus-circle" class="w-4 h-4"></i>
+            Tambah Komoditas &amp; Suhu
+          </button>
+        </div>
+      </div>
+
+      <!-- Ethylene Conflict Alert Banner -->
+      <div id="ethyleneWarningBox" class="hidden p-3.5 rounded-xl bg-amber-50 border border-amber-300 text-amber-950 text-xs space-y-1">
+        <div class="font-extrabold flex items-center gap-1.5"><i data-lucide="alert-triangle" class="w-4 h-4 text-amber-700"></i> Peringatan Konflik Gas Etilen (Pemisahan Komoditas):</div>
+        <ul id="ethyleneWarningList" class="list-disc pl-5 space-y-0.5 font-medium text-amber-900"></ul>
+      </div>
+
+      <!-- Zone Count Pills -->
+      <div id="storageZonePills" class="flex flex-wrap gap-2"></div>
+
+      <div class="overflow-x-auto border border-slate-200 rounded-xl bg-white">
+        <table class="w-full text-left text-xs">
+          <thead>
+            <tr class="bg-slate-50 border-b border-slate-200 text-slate-500 font-bold uppercase tracking-wider">
+              <th class="py-3 px-3">Komoditas &amp; Batch</th>
+              <th class="py-3 px-3 whitespace-nowrap">Suhu &amp; RH Ideal</th>
+              <th class="py-3 px-3">Zona Disarankan</th>
+              <th class="py-3 px-3">Tata Letak Rak (Slotting)</th>
+              <th class="py-3 px-3 text-center whitespace-nowrap">Status Zona</th>
+              <th class="py-3 px-3">Tips Memaksimalkan Masa Umur</th>
+            </tr>
+          </thead>
+          <tbody id="storageZoningTableBody" class="divide-y divide-slate-100 text-slate-700">
+            <tr><td colspan="6" class="py-8 text-center text-slate-400">Menunggu data stok untuk dipetakan...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
   </main>
+  </div><!-- /.panetra-layout -->
 
   <!-- ================= MODALS ================= -->
+
+  <!-- Modal 0: Kelola Master Komoditas & Profil Suhu Kustom (Admin Gudang) -->
+  <div id="skuModal" class="fixed inset-0 modal-backdrop z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-4xl w-full max-h-[92vh] overflow-y-auto p-6 border border-slate-200 shadow-2xl space-y-5">
+      <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+        <div class="flex items-center space-x-2.5">
+          <div class="p-2 bg-teal-100 text-teal-800 rounded-xl">
+            <i data-lucide="thermometer-snowflake" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 class="text-base font-extrabold text-slate-900">Master Komoditas &amp; Profil Suhu Penyimpanan</h3>
+            <p class="text-xs text-slate-500">Tambahkan sayuran/bahan baru beserta suhu ideal (&deg;C), RH, zona rak, &amp; peran etilen langsung ke database tanpa mengubah kode.</p>
+          </div>
+        </div>
+        <button id="closeSkuModal" type="button" class="p-1 text-slate-400 hover:text-slate-600 rounded-lg"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+
+      <!-- Form Tambah / Edit SKU -->
+      <form id="skuProfileForm" class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
+        <div class="flex items-center justify-between">
+          <span id="skuFormTitle" class="text-xs font-extrabold uppercase tracking-wider text-teal-800">Tambah Komoditas Baru</span>
+          <button id="btnResetSkuForm" type="button" class="text-xs font-semibold text-slate-500 hover:text-slate-800 underline">Reset Form</button>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+          <div>
+            <label class="block font-bold text-slate-700 mb-1" for="skuCodeInput">Kode SKU *</label>
+            <input id="skuCodeInput" type="text" required placeholder="SKU-SAYUR-PAPRIKA" class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white font-mono text-xs focus:ring-2 focus:ring-teal-500 focus:outline-none" />
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block font-bold text-slate-700 mb-1" for="skuNameInput">Nama Sayuran / Komoditas *</label>
+            <input id="skuNameInput" type="text" required placeholder="Contoh: Paprika Kuning Segar" class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs focus:ring-2 focus:ring-teal-500 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1" for="skuTypeInput">Tipe Material</label>
+            <select id="skuTypeInput" class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs focus:ring-2 focus:ring-teal-500 focus:outline-none">
+              <option value="RAW">RAW (Bahan Baku / Sayur)</option>
+              <option value="WIP">WIP (Setengah Jadi)</option>
+              <option value="FG">FG (Produk Jadi)</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block font-bold text-slate-700 mb-1" for="skuMinTempInput">Suhu Min (&deg;C) *</label>
+            <input id="skuMinTempInput" type="number" step="0.5" required placeholder="7" class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white font-mono text-xs focus:ring-2 focus:ring-teal-500 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1" for="skuMaxTempInput">Suhu Maks (&deg;C) *</label>
+            <input id="skuMaxTempInput" type="number" step="0.5" required placeholder="10" class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white font-mono text-xs focus:ring-2 focus:ring-teal-500 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1" for="skuHumidityInput">Kelembapan (RH)</label>
+            <input id="skuHumidityInput" type="text" placeholder="90–95%" value="90–95%" class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white font-mono text-xs focus:ring-2 focus:ring-teal-500 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1" for="skuEthyleneInput">Peran Gas Etilen</label>
+            <select id="skuEthyleneInput" class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs focus:ring-2 focus:ring-teal-500 focus:outline-none">
+              <option value="Neutral">Neutral (Aman Campur)</option>
+              <option value="Sensitive">Sensitive (Jauhkan dari Tomat/Buah)</option>
+              <option value="Producer">Producer (Penghasil Etilen)</option>
+            </select>
+          </div>
+
+          <div class="sm:col-span-2">
+            <label class="block font-bold text-slate-700 mb-1" for="skuZoneInput">Zona Penyimpanan Ideal</label>
+            <input id="skuZoneInput" list="skuZonePresets" type="text" placeholder="Contoh: Cool Room (7–10°C)" class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs focus:ring-2 focus:ring-teal-500 focus:outline-none" />
+            <datalist id="skuZonePresets">
+              <option value="Zona 1: Dingin Bebas Etilen (0–1°C)"></option>
+              <option value="Zona 2: Sejuk Berventilasi (7–10°C)"></option>
+              <option value="Zona 2: Sejuk Gelap (4–10°C)"></option>
+              <option value="Zona 3: Sedang Penghasil Etilen (10–15°C)"></option>
+              <option value="FG-Ambient Sayur Olahan (18–25°C)"></option>
+            </datalist>
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1" for="skuShelfLifeInput">Umur Simpan (Hari)</label>
+            <input id="skuShelfLifeInput" type="number" min="1" value="7" class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white font-mono text-xs focus:ring-2 focus:ring-teal-500 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1" for="skuCostInput">Harga Pokok (Rp/kg)</label>
+            <input id="skuCostInput" type="number" min="0" value="15000" class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white font-mono text-xs focus:ring-2 focus:ring-teal-500 focus:outline-none" />
+          </div>
+
+          <div class="sm:col-span-2">
+            <label class="block font-bold text-slate-700 mb-1" for="skuTipInput">Tips Penyimpanan &amp; Tata Letak Rak</label>
+            <input id="skuTipInput" type="text" placeholder="Misal: Simpan di krat berventilasi 7–10°C, hindari suhu <7°C (chilling injury)." class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs focus:ring-2 focus:ring-teal-500 focus:outline-none" />
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block font-bold text-slate-700 mb-1" for="skuNoteInput">Catatan Perpanjangan Umur Simpan</label>
+            <input id="skuNoteInput" type="text" placeholder="Misal: Menjaga kerenyahan dan menekan susut bobot hingga 7–10 hari." class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs focus:ring-2 focus:ring-teal-500 focus:outline-none" />
+          </div>
+        </div>
+
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
+          <label class="inline-flex items-center gap-2 text-xs text-slate-700 font-medium cursor-pointer">
+            <input id="skuAlsoAddBatch" type="checkbox" checked class="rounded border-slate-300 text-emerald-700 focus:ring-emerald-600" />
+            <span>Sekalian tambahkan 1 batch uji (100 kg, RSL 5h) ke stok aktif agar langsung muncul di tabel Tata Letak &amp; Suhu</span>
+          </label>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold transition flex items-center justify-center gap-1.5 shadow-sm">
+            <i data-lucide="save" class="w-4 h-4"></i>
+            Simpan Profil Suhu
+          </button>
+        </div>
+      </form>
+
+      <!-- Tabel Master SKU di Database -->
+      <div class="space-y-2">
+        <div class="flex items-center justify-between">
+          <h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-600">Daftar Master SKU Tersimpan di Database</h4>
+          <span id="skuModalCountBadge" class="text-[11px] font-mono px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700 font-bold">0 SKU</span>
+        </div>
+        <div class="overflow-x-auto border border-slate-200 rounded-xl">
+          <table class="w-full text-left text-xs">
+            <thead>
+              <tr class="bg-slate-50 border-b border-slate-200 text-slate-500 font-bold uppercase">
+                <th class="py-2.5 px-3">Kode &amp; Nama Komoditas</th>
+                <th class="py-2.5 px-3 whitespace-nowrap">Suhu &amp; RH</th>
+                <th class="py-2.5 px-3">Zona Ideal</th>
+                <th class="py-2.5 px-3">Etilen</th>
+                <th class="py-2.5 px-3 text-center">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="skuModalTableBody" class="divide-y divide-slate-100 text-slate-700">
+              <tr><td colspan="5" class="py-6 text-center text-slate-400">Memuat daftar Master SKU...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <!-- Modal 1: Detail Logika MILP & Algoritma (KHUSUS JURI) -->
   <div id="algorithmModal" class="fixed inset-0 modal-backdrop z-50 hidden flex items-center justify-center p-4">
@@ -482,7 +777,7 @@
           </div>
           <div class="grid grid-cols-2 gap-2 text-[11px]">
             <div class="p-2 bg-white rounded border border-slate-200">
-              <span class="text-slate-500">Solver:</span> <strong>PuLP CBC Branch-and-Cut</strong>
+              <span class="text-slate-500">Solver:</span> <strong>PuLP + HiGHS MILP Solver</strong>
             </div>
             <div class="p-2 bg-white rounded border border-slate-200">
               <span class="text-slate-500">Benchmark Kecepatan:</span> <strong id="modalSolverLatencyVal">&lt; 800 ms (Sub-Second)</strong>
@@ -713,12 +1008,49 @@
     </div>
   </div>
 
+  <!-- Modal 5: Riwayat Optimasi Database (Supabase / SQLite Audit Trail) -->
+  <div id="historyModal" class="fixed inset-0 modal-backdrop z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-4xl w-full max-h-[90vh] flex flex-col border border-slate-200 shadow-2xl overflow-hidden">
+      <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+        <div class="flex items-center space-x-3">
+          <div class="p-2 bg-emerald-100 text-emerald-700 rounded-xl">
+            <i data-lucide="database" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 class="text-base font-extrabold text-slate-900">Audit Trail &amp; Riwayat Sesi Optimasi</h3>
+            <p class="text-xs text-slate-500">Backend aktif: <strong id="dbBackendLabel">-</strong></p>
+          </div>
+        </div>
+        <button id="closeHistoryModal" class="p-2 text-slate-400 hover:text-slate-600 rounded-lg"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <div class="p-6 overflow-y-auto flex-1">
+        <table class="w-full text-left text-xs border border-slate-200 rounded-xl overflow-hidden">
+          <thead class="bg-slate-100 border-b border-slate-200 text-slate-600 font-bold uppercase">
+            <tr>
+              <th class="py-2.5 px-3">Waktu (UTC)</th>
+              <th class="py-2.5 px-3">Mode</th>
+              <th class="py-2.5 px-3">Status</th>
+              <th class="py-2.5 px-3 text-right">Pendapatan + Produksi</th>
+              <th class="py-2.5 px-3 text-right">Value Protected</th>
+              <th class="py-2.5 px-3 text-right">Latency</th>
+            </tr>
+          </thead>
+          <tbody id="historyTableBody" class="divide-y divide-slate-100 text-slate-700"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
   <!-- Client-side Logic -->
   <script>
     let currentBatches = [];
     let initialBatches = [];
     let currentOrders = [];
     let currentFleet = null;
+    let currentBoms = [];
+    let currentWorkOrders = [];
+    let currentWorkCenters = [];
+    let currentSectorMode = "agro_dc";
     let currentAllocations = [];
     let lockedAllocations = {};
     let radarChartInstance = null;
@@ -759,9 +1091,16 @@
       initRadarChart();
 
       // Event listeners
+      document.getElementById("sectorModeSelect").addEventListener("change", (e) => {
+        currentSectorMode = e.target.value;
+        loadSampleData();
+        showToast(`Mode berpindah ke ${currentSectorMode === "manufacturing_fnb" ? "Pengolahan & Kemas Sayur (ERP)" : "Distribution Center Sayuran (5 Inti)"}.`);
+      });
+      document.getElementById("btnOpenHistoryModal").addEventListener("click", openHistoryModal);
+      document.getElementById("closeHistoryModal").addEventListener("click", () => document.getElementById("historyModal").classList.add("hidden"));
       document.getElementById("btnLoadSample").addEventListener("click", () => {
         loadSampleData();
-        showToast("Data simulasi (18 Batch & 12 Pesanan) berhasil dimuat.");
+        showToast("Data simulasi standar berhasil dimuat.");
       });
       document.getElementById("btnRunOptimize").addEventListener("click", runOptimize);
       document.getElementById("btnApproveAll").addEventListener("click", approveAll);
@@ -793,6 +1132,12 @@
       document.getElementById("csvFileInput").addEventListener("change", handleCsvUpload);
       document.getElementById("orderCsvFileInput").addEventListener("change", handleOrderCsvUpload);
 
+      // Master SKU & Storage Profile Modal listeners
+      document.getElementById("btnOpenSkuModal").addEventListener("click", openSkuModal);
+      document.getElementById("closeSkuModal").addEventListener("click", closeSkuModal);
+      document.getElementById("btnResetSkuForm").addEventListener("click", resetSkuForm);
+      document.getElementById("skuProfileForm").addEventListener("submit", saveSkuProfile);
+
       // Auto-load sample data on startup
       loadSampleData();
     });
@@ -823,12 +1168,15 @@
 
     async function loadSampleData() {
       try {
-        const res = await fetch("/api/sample-data");
+        const res = await fetch(`/api/sample-data?mode=${encodeURIComponent(currentSectorMode)}`);
         const data = await res.json();
         initialBatches = JSON.parse(JSON.stringify(data.batches));
         currentBatches = JSON.parse(JSON.stringify(data.batches));
-        currentOrders = data.orders;
+        currentOrders = data.orders || [];
         currentFleet = data.fleet;
+        currentBoms = data.boms || [];
+        currentWorkOrders = data.work_orders || [];
+        currentWorkCenters = data.work_centers || [];
         lockedAllocations = {};
         simulationDayOffset = 0;
         isDataFresh = true;
@@ -938,6 +1286,13 @@
       document.getElementById("radarSafeCount").innerText = safe;
       document.getElementById("metricVaR").innerText = formatRp(varTotal);
       document.getElementById("quickStockCount").innerText = `${batches.length} Batch`;
+      const sCrit = document.getElementById("sidebarCritCount");
+      if (sCrit) sCrit.innerText = crit;
+      const sClk = document.getElementById("sidebarClock");
+      if (sClk) {
+        const now = new Date();
+        sClk.innerText = now.toTimeString().slice(0, 5);
+      }
 
       if (radarChartInstance) {
         radarChartInstance.data.datasets[0].data = [crit, warn, safe];
@@ -959,7 +1314,11 @@
           body: JSON.stringify({
             batches: currentBatches,
             orders: currentOrders,
-            fleet: currentFleet
+            fleet: currentFleet,
+            boms: currentBoms,
+            work_orders: currentWorkOrders,
+            work_centers: currentWorkCenters,
+            sector_mode: currentSectorMode
           })
         });
         const data = await res.json();
@@ -987,10 +1346,12 @@
       document.getElementById("metricFoodLossDiverted").innerText = `${Math.max(0, diverted).toLocaleString()} kg`;
       document.getElementById("metricLossPct").innerText = `Efisiensi: ${data.efficiency_gain_pct}% terselamatkan`;
 
-      // Comparison Table
-      document.getElementById("compFefoRev").innerText = formatRp(data.fefo_revenue || data.total_revenue);
-      document.getElementById("compPanetraRev").innerText = formatRp(data.total_revenue);
-      const revDiff = data.total_revenue - (data.fefo_revenue || data.total_revenue);
+      // Comparison Table (Sales + Production Value)
+      const fefoTotalVal = (data.fefo_revenue || 0) + (data.fefo_production_value || 0);
+      const panetraTotalVal = (data.total_revenue || 0) + (data.total_production_value || 0);
+      document.getElementById("compFefoRev").innerText = formatRp(fefoTotalVal);
+      document.getElementById("compPanetraRev").innerText = formatRp(panetraTotalVal);
+      const revDiff = panetraTotalVal - fefoTotalVal;
       document.getElementById("compRevDiff").innerText = (revDiff >= 0 ? "+ " : "- ") + formatRp(Math.abs(revDiff));
 
       document.getElementById("compFefoLoss").innerText = formatRp(data.fefo_loss_cost || 0);
@@ -1007,8 +1368,161 @@
       currentAllocations = data.allocations || [];
       renderAllocationsTable();
 
+      const sQc = document.getElementById("sidebarQcCount");
+      if (sQc) sQc.innerText = `${data.qc_blocked_units || 0}`;
+
       // Render Warehouse Retention Table
       renderRetentionTable(data.unallocated_batches || []);
+      renderWorkOrderAllocations(data);
+      refreshStoragePlan();
+    }
+
+    async function refreshStoragePlan() {
+      if (!currentBatches || !currentBatches.length) return;
+      try {
+        const res = await fetch("/api/storage-plan", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ batches: currentBatches })
+        });
+        if (!res.ok) return;
+        const plan = await res.json();
+        document.getElementById("storageZoneSummaryBadge").innerText = `${plan.total_batches} Lot Dipetakan`;
+        document.getElementById("storageMismatchBadge").innerText = `${plan.mismatch_count} Perlu Pindah Zona`;
+
+        // Ethylene warnings
+        const ethBox = document.getElementById("ethyleneWarningBox");
+        const ethList = document.getElementById("ethyleneWarningList");
+        if (plan.ethylene_warnings && plan.ethylene_warnings.length > 0) {
+          ethList.innerHTML = plan.ethylene_warnings.map(w => `<li>${w}</li>`).join("");
+          ethBox.classList.remove("hidden");
+        } else {
+          ethBox.classList.add("hidden");
+        }
+
+        // Zone pills
+        const pillsEl = document.getElementById("storageZonePills");
+        pillsEl.innerHTML = Object.entries(plan.zone_counts || {}).map(([z, cnt]) => {
+          const isQ = z.toLowerCase().includes("quarantine");
+          const cls = isQ
+            ? "bg-rose-50 text-rose-800 border-rose-200"
+            : z.includes("Zona 1") || z.includes("0–1") || z.includes("0–2")
+            ? "bg-sky-50 text-sky-900 border-sky-200"
+            : z.includes("Zona 2") || z.includes("Sejuk")
+            ? "bg-emerald-50 text-emerald-900 border-emerald-200"
+            : "bg-amber-50 text-amber-900 border-amber-200";
+          return `<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold border ${cls}"><span>${z}</span><span class="px-1.5 py-0.2 rounded-full bg-white/80 font-mono text-[11px]">${cnt}</span></span>`;
+        }).join("");
+
+        // Table rows
+        const tbody = document.getElementById("storageZoningTableBody");
+        tbody.innerHTML = (plan.recommendations || []).map(r => {
+          const stCls = r.zone_status === "Sesuai"
+            ? "badge-safe"
+            : r.zone_status === "Karantina QC"
+            ? "badge-critical"
+            : "badge-warning";
+          const ethTag = r.ethylene_role === "Producer"
+            ? `<span class="ml-1 px-1.5 py-0.5 rounded bg-orange-100 text-orange-800 text-[10px] font-bold">Etilen+</span>`
+            : r.ethylene_role === "Sensitive"
+            ? `<span class="ml-1 px-1.5 py-0.5 rounded bg-purple-100 text-purple-800 text-[10px] font-bold">Sensitif Etilen</span>`
+            : "";
+          const customTag = r.profile_source === "Master SKU (DB)"
+            ? `<span class="ml-1 px-1.5 py-0.5 rounded bg-teal-100 text-teal-800 text-[10px] font-bold">Custom DB</span>`
+            : "";
+          const sciTag = r.scientific_name
+            ? `<span class="text-[10px] italic text-slate-400 font-normal ml-1">(${escapeHtml(r.scientific_name)})</span>`
+            : "";
+          return `
+            <tr class="hover:bg-slate-50/70 transition">
+              <td class="py-2.5 px-3">
+                <div class="font-bold text-slate-900">${escapeHtml(r.commodity)}${sciTag}${ethTag}${customTag}</div>
+                <div class="text-[11px] text-slate-400 font-mono">${escapeHtml(r.batch_id)} &bull; RSL ${r.rsl}h &bull; Saat ini: ${escapeHtml(r.current_zone)}</div>
+              </td>
+              <td class="py-2.5 px-3 whitespace-nowrap">
+                <div class="font-mono font-bold text-teal-800">${escapeHtml(r.temp_range_c)}</div>
+                <div class="text-[11px] text-slate-500">RH ${escapeHtml(r.humidity_rh)}</div>
+              </td>
+              <td class="py-2.5 px-3 font-semibold text-slate-800">${escapeHtml(r.ideal_zone)}</td>
+              <td class="py-2.5 px-3 text-slate-700 font-medium">${escapeHtml(r.rack_position)}</td>
+              <td class="py-2.5 px-3 text-center whitespace-nowrap"><span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${stCls}">${escapeHtml(r.zone_status)}</span></td>
+              <td class="py-2.5 px-3 text-slate-600 leading-snug">
+                <div>${escapeHtml(r.storage_tip)}</div>
+                <div class="text-[11px] text-emerald-700 font-medium mt-0.5">${escapeHtml(r.shelf_life_note)}</div>
+              </td>
+            </tr>
+          `;
+        }).join("");
+        lucide.createIcons();
+      } catch (err) {
+        console.error("Failed to load storage plan:", err);
+      }
+    }
+
+    function renderWorkOrderAllocations(data) {
+      const section = document.getElementById("workOrdersSection");
+      const tbody = document.getElementById("workOrderTableBody");
+      const woAllocs = data.work_order_allocations || [];
+      if (currentSectorMode !== "manufacturing_fnb" && woAllocs.length === 0) {
+        section.classList.add("hidden");
+        return;
+      }
+      section.classList.remove("hidden");
+      document.getElementById("woSummaryBadge").innerText = `${data.work_orders_fulfilled_units || 0} Unit Output (${formatRp(data.total_production_value || 0)})`;
+      document.getElementById("qcBlockedBadge").innerText = `QC Blocked: ${data.qc_blocked_units || 0} kg`;
+      tbody.innerHTML = "";
+      if (woAllocs.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" class="py-6 text-center text-slate-400 text-xs">Tidak ada alokasi Work Order aktif pada sesi ini.</td></tr>`;
+        return;
+      }
+      woAllocs.forEach(item => {
+        const tr = document.createElement("tr");
+        tr.className = "hover:bg-indigo-50/30 transition";
+        tr.innerHTML = `
+          <td class="py-3 px-4">
+            <div class="font-bold text-slate-900 text-xs">${item.target_product_name}</div>
+            <div class="text-[11px] text-indigo-600 font-mono">${item.wo_number} &bull; ${item.target_sku_code}</div>
+          </td>
+          <td class="py-3 px-3"><span class="px-2 py-0.5 rounded text-xs font-semibold bg-slate-100 text-slate-700">${item.work_center_code}</span></td>
+          <td class="py-3 px-4">
+            <div class="font-semibold text-slate-800 text-xs">${item.commodity}</div>
+            <div class="text-[11px] text-slate-400 font-mono">${item.batch_id} ${item.lot_number ? "• " + item.lot_number : ""}</div>
+          </td>
+          <td class="py-3 px-3"><span class="px-2 py-0.5 rounded-full text-xs font-bold border ${item.batch_rsl <= 2 ? "badge-critical" : item.batch_rsl <= 4 ? "badge-warning" : "badge-safe"}">Grade ${item.batch_grade} (${item.batch_rsl}h)</span></td>
+          <td class="py-3 px-4 text-right font-mono font-bold text-slate-900">${item.allocated_qty.toLocaleString()} kg</td>
+          <td class="py-3 px-4 text-right font-mono font-semibold text-indigo-700">${item.planned_output_qty.toLocaleString()} unit</td>
+          <td class="py-3 px-4 text-right font-mono font-bold text-emerald-700">${formatRp(item.production_value)}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+      lucide.createIcons();
+    }
+
+    async function openHistoryModal() {
+      document.getElementById("historyModal").classList.remove("hidden");
+      try {
+        const [healthRes, histRes] = await Promise.all([fetch("/api/health"), fetch("/api/history?limit=15")]);
+        const health = await healthRes.json();
+        const hist = await histRes.json();
+        document.getElementById("dbBackendLabel").innerText = (health.db_backend || "sqlite").toUpperCase();
+        const tbody = document.getElementById("historyTableBody");
+        tbody.innerHTML = "";
+        (hist.sessions || []).forEach(s => {
+          const tr = document.createElement("tr");
+          tr.className = "hover:bg-slate-50";
+          tr.innerHTML = `
+            <td class="py-2.5 px-3 font-mono text-[11px]">${(s.created_at || "").slice(0, 19).replace("T", " ")}</td>
+            <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded bg-indigo-50 text-indigo-700 font-bold">${s.sector_mode}</span></td>
+            <td class="py-2.5 px-3 font-semibold text-emerald-700">${s.solver_status}</td>
+            <td class="py-2.5 px-3 text-right font-mono">${formatRp((s.total_revenue || 0) + (s.total_production_value || 0))}</td>
+            <td class="py-2.5 px-3 text-right font-mono font-bold text-emerald-700">${formatRp(s.value_protected || 0)}</td>
+            <td class="py-2.5 px-3 text-right font-mono">${s.solve_time_ms} ms</td>
+          `;
+          tbody.appendChild(tr);
+        });
+      } catch (err) {
+        showToast("Gagal memuat riwayat DB: " + err.message, "error");
+      }
     }
 
     function renderRetentionTable(unallocated) {
@@ -1033,7 +1547,10 @@
         let statusBadge = "";
         let reasonText = "";
 
-        if (item.status === "Safe Carry-Over") {
+        if (item.qc_status && item.qc_status !== "Passed") {
+          statusBadge = `<span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold border bg-rose-50 text-rose-700 border-rose-300"><i data-lucide="shield-alert" class="w-3.5 h-3.5 mr-1"></i> ${item.status}</span>`;
+          reasonText = `<span class="text-rose-700 font-medium">Diblokir otomatis oleh Quality Control Guardrail (${item.qc_status}). Tidak boleh dikirim ke pelanggan maupun masuk lini produksi.</span>`;
+        } else if (item.status === "Safe Carry-Over") {
           statusBadge = `<span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold border bg-emerald-50 text-emerald-700 border-emerald-300"><i data-lucide="shield" class="w-3.5 h-3.5 mr-1"></i> Safe Carry-Over</span>`;
           reasonText = `<span class="text-emerald-700 font-medium">Stok aman disimpan di cold storage (tahan ${item.rsl} hari). Panetra menahan batch ini dan memprioritaskan batch kritis agar tidak busuk hari ini.</span>`;
         } else {
@@ -1134,21 +1651,21 @@
             <div class="font-bold text-slate-900 text-sm">${item.commodity}</div>
             <div class="text-xs text-slate-400 font-mono">Batch ${item.batch_id}</div>
           </td>
-          <td class="py-3.5 px-3">
-            <span class="inline-block px-2.5 py-1 rounded-full text-xs font-bold border ${rslBadgeClass}">
+          <td class="py-3 px-2 whitespace-nowrap">
+            <span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${rslBadgeClass}">
               Grade ${item.batch_grade} (${item.batch_rsl}h)
             </span>
           </td>
-          <td class="py-3.5 px-4">
-            <div class="font-bold text-slate-900 text-sm">${item.customer_name}</div>
-            <div class="text-xs text-slate-400">${item.customer_id} &bull; Syarat: G${item.customer_min_grade} / RSL ${item.customer_min_rsl}h</div>
+          <td class="py-3 px-3">
+            <div class="font-bold text-slate-900 text-xs">${item.customer_name}</div>
+            <div class="text-[11px] text-slate-400">${item.customer_id} &bull; Syarat: G${item.customer_min_grade} / RSL ${item.customer_min_rsl}h</div>
           </td>
-          <td class="py-3.5 px-3">
-            <span class="inline-block px-2 py-0.5 rounded text-xs font-medium bg-slate-100 text-slate-700 border border-slate-200">${item.channel}</span>
+          <td class="py-3 px-2 whitespace-nowrap">
+            <span class="inline-block px-2 py-0.5 rounded text-[11px] font-medium bg-slate-100 text-slate-700 border border-slate-200">${item.channel}</span>
           </td>
-          <td class="py-3.5 px-4 text-right font-mono font-bold text-slate-900 text-sm">${item.quantity.toLocaleString()} kg</td>
-          <td class="py-3.5 px-4 text-right font-mono text-slate-600 text-xs">${formatRp(item.unit_price)}</td>
-          <td class="py-3.5 px-4 text-right font-mono font-bold text-emerald-700 text-sm">${formatRp(item.total_price)}</td>
+          <td class="py-3 px-3 text-right font-mono font-bold text-slate-900 text-xs whitespace-nowrap">${item.quantity.toLocaleString("id-ID")} kg</td>
+          <td class="py-3 px-3 text-right font-mono text-slate-600 text-xs whitespace-nowrap">${formatRp(item.unit_price)}</td>
+          <td class="py-3 px-3 text-right font-mono font-bold text-emerald-700 text-xs whitespace-nowrap">${formatRp(item.total_price)}</td>
           <td class="py-3.5 px-4 text-center">
             ${statusBadge}
           </td>
@@ -1216,6 +1733,10 @@
             batches: currentBatches,
             orders: currentOrders,
             fleet: currentFleet,
+            boms: currentBoms,
+            work_orders: currentWorkOrders,
+            work_centers: currentWorkCenters,
+            sector_mode: currentSectorMode,
             locked_allocations: lockedAllocations
           })
         });
@@ -1520,6 +2041,10 @@
           method: "POST",
           body: formData
         });
+        if (!res.ok) {
+          const errData = await res.json();
+          throw new Error(errData.detail || "Gagal parsing CSV manifest");
+        }
         const data = await res.json();
         initialBatches = JSON.parse(JSON.stringify(data.batches));
         currentBatches = data.batches;
@@ -1529,7 +2054,7 @@
 
         // Ensure orders and fleet exist
         if (!currentOrders || currentOrders.length === 0) {
-          const sampleRes = await fetch("/api/sample-data");
+          const sampleRes = await fetch(`/api/sample-data?mode=${encodeURIComponent(currentSectorMode)}`);
           const sampleData = await sampleRes.json();
           currentOrders = sampleData.orders;
           currentFleet = sampleData.fleet;
@@ -1537,7 +2062,7 @@
 
         updateDateAndFreshnessUI();
         updateRadarUI(currentBatches);
-        showToast(`Berhasil mengimpor ${data.count} batch dari manifest CSV!`);
+        showToast(`Berhasil mengimpor ${data.count} batch dari CSV & tersimpan ke database!`);
         runOptimize();
       } catch (err) {
         showToast("Gagal mengunggah CSV stok: " + err.message, "error");
@@ -1553,6 +2078,197 @@
 
     function closeAlgorithmModal() {
       document.getElementById("algorithmModal").classList.add("hidden");
+    }
+
+    // ================= MASTER SKU & CUSTOM STORAGE PROFILE MODAL =================
+    let cachedMasterSkus = [];
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    async function openSkuModal() {
+      document.getElementById("skuModal").classList.remove("hidden");
+      await loadMasterSkus();
+      lucide.createIcons();
+    }
+
+    function closeSkuModal() {
+      document.getElementById("skuModal").classList.add("hidden");
+    }
+
+    function resetSkuForm() {
+      document.getElementById("skuProfileForm").reset();
+      document.getElementById("skuCodeInput").readOnly = false;
+      document.getElementById("skuHumidityInput").value = "90–95%";
+      document.getElementById("skuShelfLifeInput").value = "7";
+      document.getElementById("skuCostInput").value = "15000";
+      document.getElementById("skuAlsoAddBatch").checked = true;
+      document.getElementById("skuFormTitle").innerText = "Tambah Komoditas Baru";
+    }
+
+    async function loadMasterSkus() {
+      const tbody = document.getElementById("skuModalTableBody");
+      try {
+        const res = await fetch("/api/erp/skus");
+        if (!res.ok) throw new Error("Gagal memuat Master SKU");
+        const data = await res.json();
+        cachedMasterSkus = data.skus || [];
+        document.getElementById("skuModalCountBadge").innerText = `${cachedMasterSkus.length} SKU`;
+
+        if (cachedMasterSkus.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="5" class="py-6 text-center text-slate-400">Belum ada Master SKU tersimpan. Tambahkan komoditas baru melalui form di atas.</td></tr>`;
+          return;
+        }
+
+        tbody.innerHTML = cachedMasterSkus.map(s => {
+          const hasCustomTemp = s.min_temp_c !== null && s.min_temp_c !== undefined && s.max_temp_c !== null && s.max_temp_c !== undefined;
+          const tempLabel = hasCustomTemp
+            ? `<div class="font-mono font-bold text-teal-800">${s.min_temp_c}–${s.max_temp_c}&deg;C</div><div class="text-[11px] text-slate-500">RH ${escapeHtml(s.humidity_rh || "85–90%")}</div>`
+            : `<span class="text-[11px] text-slate-400 italic">Standar FAO/UC Davis</span>`;
+          const zoneLabel = hasCustomTemp
+            ? `<span class="font-semibold text-slate-800">${escapeHtml(s.ideal_zone || "Zona Khusus")}</span>`
+            : `<span class="text-slate-400">-</span>`;
+          const ethLabel = s.ethylene_role
+            ? `<span class="px-2 py-0.5 rounded text-[10px] font-bold ${
+                s.ethylene_role === "Producer" ? "bg-orange-100 text-orange-800" :
+                s.ethylene_role === "Sensitive" ? "bg-purple-100 text-purple-800" :
+                "bg-slate-100 text-slate-700"
+              }">${escapeHtml(s.ethylene_role)}</span>`
+            : `<span class="text-slate-400">-</span>`;
+          return `
+            <tr class="hover:bg-slate-50">
+              <td class="py-2 px-3">
+                <div class="font-bold text-slate-900">${escapeHtml(s.name)}</div>
+                <div class="text-[11px] text-slate-400 font-mono">${escapeHtml(s.sku_code)} &bull; ${escapeHtml(s.material_type || "RAW")}</div>
+              </td>
+              <td class="py-2 px-3 whitespace-nowrap">${tempLabel}</td>
+              <td class="py-2 px-3">${zoneLabel}</td>
+              <td class="py-2 px-3 whitespace-nowrap">${ethLabel}</td>
+              <td class="py-2 px-3 text-center whitespace-nowrap space-x-1">
+                <button type="button" onclick="editMasterSku('${escapeHtml(s.sku_code)}')" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-[11px]">Edit</button>
+                <button type="button" onclick="deleteMasterSku('${escapeHtml(s.sku_code)}')" class="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 font-semibold text-[11px]">Hapus</button>
+              </td>
+            </tr>
+          `;
+        }).join("");
+      } catch (err) {
+        tbody.innerHTML = `<tr><td colspan="5" class="py-6 text-center text-rose-500">Error: ${escapeHtml(err.message)}</td></tr>`;
+      }
+    }
+
+    function editMasterSku(skuCode) {
+      const s = cachedMasterSkus.find(item => item.sku_code === skuCode);
+      if (!s) return;
+      document.getElementById("skuCodeInput").value = s.sku_code || "";
+      document.getElementById("skuCodeInput").readOnly = true;
+      document.getElementById("skuNameInput").value = s.name || "";
+      document.getElementById("skuTypeInput").value = s.material_type || "RAW";
+      document.getElementById("skuMinTempInput").value = s.min_temp_c ?? "";
+      document.getElementById("skuMaxTempInput").value = s.max_temp_c ?? "";
+      document.getElementById("skuHumidityInput").value = s.humidity_rh || "90–95%";
+      document.getElementById("skuEthyleneInput").value = s.ethylene_role || "Neutral";
+      document.getElementById("skuZoneInput").value = s.ideal_zone || "";
+      document.getElementById("skuShelfLifeInput").value = s.shelf_life_days ?? 7;
+      document.getElementById("skuCostInput").value = s.standard_cost ?? 15000;
+      document.getElementById("skuTipInput").value = s.storage_tip || "";
+      document.getElementById("skuNoteInput").value = s.shelf_life_note || "";
+      document.getElementById("skuAlsoAddBatch").checked = false;
+      document.getElementById("skuFormTitle").innerText = `Edit Profil Suhu: ${s.sku_code}`;
+    }
+
+    async function saveSkuProfile(e) {
+      e.preventDefault();
+      const skuCode = document.getElementById("skuCodeInput").value.trim().toUpperCase();
+      const name = document.getElementById("skuNameInput").value.trim();
+      const minTemp = parseFloat(document.getElementById("skuMinTempInput").value);
+      const maxTemp = parseFloat(document.getElementById("skuMaxTempInput").value);
+      if (!skuCode || !name || Number.isNaN(minTemp) || Number.isNaN(maxTemp)) {
+        showToast("Kode SKU, Nama Komoditas, Suhu Min, dan Suhu Maks wajib diisi.", "error");
+        return;
+      }
+      if (minTemp > maxTemp) {
+        showToast("Suhu minimum tidak boleh lebih besar dari suhu maksimum.", "error");
+        return;
+      }
+
+      const payload = {
+        sku_code: skuCode,
+        name: name,
+        material_type: document.getElementById("skuTypeInput").value || "RAW",
+        sector: currentSectorMode === "agro_dc" ? "agro_dc" : "manufacturing_fnb",
+        uom: "kg",
+        standard_cost: parseFloat(document.getElementById("skuCostInput").value) || 0,
+        shelf_life_days: parseInt(document.getElementById("skuShelfLifeInput").value, 10) || 7,
+        ideal_zone: document.getElementById("skuZoneInput").value.trim() || `Zona Khusus (${minTemp}–${maxTemp}°C)`,
+        min_temp_c: minTemp,
+        max_temp_c: maxTemp,
+        humidity_rh: document.getElementById("skuHumidityInput").value.trim() || "85–90%",
+        ethylene_role: document.getElementById("skuEthyleneInput").value || "Neutral",
+        storage_tip: document.getElementById("skuTipInput").value.trim() || null,
+        shelf_life_note: document.getElementById("skuNoteInput").value.trim() || null
+      };
+
+      try {
+        const res = await fetch("/api/erp/skus", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        if (!res.ok) {
+          const err = await res.json();
+          throw new Error(err.detail || "Gagal menyimpan Master SKU");
+        }
+
+        // Optional: tambahkan 1 batch uji agar admin langsung melihat efeknya di tabel Tata Letak & Suhu
+        if (document.getElementById("skuAlsoAddBatch").checked) {
+          const existsInCurrent = currentBatches.some(
+            b => (b.sku_code || "").toUpperCase() === skuCode || (b.commodity || "").toLowerCase() === name.toLowerCase()
+          );
+          if (!existsInCurrent) {
+            const newBatch = {
+              id: `NEW-${skuCode.slice(-6)}`,
+              commodity: name,
+              sku_code: skuCode,
+              lot_number: `LOT-${skuCode.slice(-4)}`,
+              stock: 100,
+              grade: "A",
+              rsl: Math.min(payload.shelf_life_days, 5),
+              unit_cost: payload.standard_cost || 15000,
+              material_type: payload.material_type,
+              qc_status: "Passed",
+              warehouse_zone: "General",
+              sector_mode: payload.sector
+            };
+            currentBatches.unshift(newBatch);
+            updateRadarUI(currentBatches);
+          }
+        }
+
+        await loadMasterSkus();
+        await refreshStoragePlan();
+        resetSkuForm();
+        showToast(`Profil suhu "${name}" (${minTemp}–${maxTemp}°C) tersimpan ke database!`);
+      } catch (err) {
+        showToast("Gagal menyimpan SKU: " + err.message, "error");
+      }
+    }
+
+    async function deleteMasterSku(skuCode) {
+      try {
+        const res = await fetch(`/api/erp/skus/${encodeURIComponent(skuCode)}`, { method: "DELETE" });
+        if (!res.ok) throw new Error("Gagal menghapus SKU");
+        await loadMasterSkus();
+        await refreshStoragePlan();
+        showToast(`Master SKU ${skuCode} dihapus dari database.`);
+      } catch (err) {
+        showToast("Hapus SKU gagal: " + err.message, "error");
+      }
     }
   </script>
 </body>

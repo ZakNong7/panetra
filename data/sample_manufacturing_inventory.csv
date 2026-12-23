@@ -1,0 +1,13 @@
+batch_id,commodity,stock,grade,rsl,unit_cost,unit_weight_kg,unit_volume_m3,visual_condition,sector_mode,sku_code,lot_number,material_type,qc_status,plant_code,warehouse_zone
+M01,Konsentrat Tomat Segar,450,A,6,11500,1.0,0.002,Fresh,manufacturing_fnb,SKU-RM-TOM,LOT-TOM-01,RAW,Passed,PLANT-BDG-01,Chiller-1
+M02,Konsentrat Tomat Segar,380,B,2,10000,1.0,0.002,Mature,manufacturing_fnb,SKU-RM-TOM,LOT-TOM-02,RAW,Passed,PLANT-BDG-01,Chiller-1
+M03,Cabai Giling Industri,320,A,5,26000,1.0,0.002,Fresh,manufacturing_fnb,SKU-RM-CAB,LOT-CAB-01,RAW,Passed,PLANT-BDG-01,Chiller-1
+M04,Cabai Giling Industri,140,B,2,23000,1.0,0.002,Mature,manufacturing_fnb,SKU-RM-CAB,LOT-CAB-02,RAW,Passed,PLANT-BDG-01,Chiller-1
+M05,Puree Mangga Harum Manis,320,A,4,18000,1.0,0.002,Fresh,manufacturing_fnb,SKU-RM-MAN,LOT-MAN-01,RAW,Passed,PLANT-BDG-01,Cold-B
+M06,Puree Mangga Harum Manis,260,B,1,16000,1.0,0.002,Mature,manufacturing_fnb,SKU-RM-MAN,LOT-MAN-02,RAW,Passed,PLANT-BDG-01,Cold-B
+M07,Susu Pasteurisasi Curah,320,A,3,14500,1.0,0.002,Medium,manufacturing_fnb,SKU-RM-SUS,LOT-SUS-01,RAW,Passed,PLANT-BDG-01,Cold-B
+M08,Susu Pasteurisasi Curah,120,C,1,14500,1.0,0.002,Mature,manufacturing_fnb,SKU-RM-SUS,LOT-SUS-02,RAW,Quarantine,PLANT-BDG-01,Quarantine-Q1
+M09,Saus Sambal Tomat 1kg,600,A,25,24000,1.0,0.002,Fresh,manufacturing_fnb,SKU-FG-SAUS,LOT-SAUS-01,FG,Passed,PLANT-BDG-01,FG-Ambient
+M10,Minuman Mangga Milky 1L,450,A,10,21000,1.0,0.002,Fresh,manufacturing_fnb,SKU-FG-JUS,LOT-JUS-01,FG,Passed,PLANT-BDG-01,Chiller-FG
+M11,Minuman Mangga Milky 1L,220,B,2,19000,1.0,0.002,Mature,manufacturing_fnb,SKU-FG-JUS,LOT-JUS-02,FG,Passed,PLANT-BDG-01,Chiller-FG
+M12,Pasta Tomat B2B,180,B,15,15500,1.0,0.002,Medium,manufacturing_fnb,SKU-FG-PASTA,LOT-PAS-01,FG,Hold,PLANT-BDG-01,FG-Ambient

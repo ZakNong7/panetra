@@ -1,0 +1,4 @@
+wo_number,bom_code,target_sku_code,target_product_name,work_center_code,target_qty,min_material_grade,min_material_rsl,hours_per_unit,production_value_per_unit,penalty_delay_per_unit,priority,status
+WO-2026-101,BOM-SAUS-01,SKU-FG-SAUS,Saus Sambal Tomat 1kg,LINE-SAUCE-01,700,B,1,0.008,34000,3500,1,Scheduled
+WO-2026-102,BOM-JUS-01,SKU-FG-JUS,Minuman Mangga Milky 1L,LINE-UHT-02,600,B,1,0.01,29500,3000,1,Scheduled
+WO-2026-103,BOM-PASTA-01,SKU-FG-PASTA,Pasta Tomat B2B,LINE-SAUCE-01,400,C,1,0.005,21000,1500,2,Scheduled

@@ -1,0 +1,8 @@
+sku_code,name,material_type,sector,uom,standard_cost,shelf_life_days,erp_external_id
+SKU-RM-TOM,Konsentrat Tomat Segar,RAW,manufacturing_fnb,kg,11500,7,MATNR-1001
+SKU-RM-CAB,Cabai Giling Industri,RAW,manufacturing_fnb,kg,26000,6,MATNR-1002
+SKU-RM-MAN,Puree Mangga Harum Manis,RAW,manufacturing_fnb,kg,18000,5,MATNR-1003
+SKU-RM-SUS,Susu Pasteurisasi Curah,RAW,manufacturing_fnb,kg,14500,4,MATNR-1004
+SKU-FG-SAUS,Saus Sambal Tomat 1kg,FG,manufacturing_fnb,kg,24000,30,MATNR-2001
+SKU-FG-JUS,Minuman Mangga Milky 1L,FG,manufacturing_fnb,kg,21000,14,MATNR-2002
+SKU-FG-PASTA,Pasta Tomat B2B,FG,manufacturing_fnb,kg,15500,21,MATNR-2003

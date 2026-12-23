@@ -1,0 +1,6 @@
+{% extends "base.html" %}{% block body %}
+<header class="top"><h1>Riwayat</h1></header>
+<section class="card"><div class="tools"><input type="search" placeholder="Cari aktivitas…" aria-label="Cari riwayat"></div><div class="scroll"><table><thead><tr><th>Waktu</th><th>Aksi</th><th>Detail</th></tr></thead><tbody>
+{% for t, a, d in log %}<tr><td class="mono">{{ t }}</td><td><b>{{ a }}</b></td><td>{{ d }}</td></tr>
+{% else %}<tr><td colspan="3" class="empty">Belum ada aktivitas. Setujui pengiriman atau jalankan optimasi dari Dashboard.</td></tr>{% endfor %}</tbody></table></div></section>
+{% endblock %}

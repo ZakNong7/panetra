@@ -1,72 +1,53 @@
-# 🥬 PANETRA — Decision Intelligence for Perishable Produce
+# PANETRA v2.0 — Perishable Vegetable Decision Intelligence & Hybrid ERP
 
-> **Karya Inovasi Duluin Innovation Summit 2026**  
-> **Kategori D: Vertical SaaS (Industry-Specific)**  
-> **Track 4.4: Perishable Supply Chain Decision Intelligence**  
-> **Tim Pengusul:** Ahmad Zakky Nurfauzan, Abieza Febrian Mahardika, Bunga Siti Sa’diyah (Universitas Logistik dan Bisnis Internasional - ULBI)
-
----
-
-## 📌 Ringkasan Sistem
-
-Panetra adalah sistem *Decision Intelligence Layer* berbasis optimasi matematis **MILP (*Mixed Integer Linear Programming*)** yang dirancang khusus untuk Distribution Center (DC) dan agregator produk segar di Indonesia.
-
-Sistem ini memecahkan dilema harian alokasi produk mudah rusak:
-1. **Mencegah Food Loss:** Mengalihkan stok yang mendekati batas simpan (*Remaining Shelf Life* / RSL kritis) ke kanal alternatif seperti industri pengolahan pangan (*Proactive Salvage Allocation*).
-2. **Mencegah Penolakan di Dermaga (*Rejection-at-Dock*):** Memastikan syarat mutu grade ($g_i \ge G_j$), batas minimal RSL ($l_i \ge L_j$), dan rasio minimum pemenuhan ($\theta_j D_j$) terpenuhi sebelum barang dikirim.
-3. **Membuktikan Nilai Penghematan (*Value Protected*):** Mengungguli aturan FEFO/FIFO tradisional hingga **>90% pengurangan food loss**, menyelamatkan jutaan rupiah nilai inventaris per hari.
+> **Proyek 2 — CRUD & Code Coverage (D4 Teknik Informatika ULBI)**  
+> **Fokus Komoditas:** 5 Sayuran Inti (Kubis, Wortel, Tomat, Cabai, Kentang)  
+> **Kelompok 7 (D4_TI 2B):** Tesal Slamet Mulyanardi (714250018) & Abieza Febrian Mahardika (714250049)  
+> **Dosen Pembimbing:** Roni Habibi, S.Kom., M.T.
 
 ---
 
-## 🛠️ Tech Stack & Arsitektur
+## Ringkasan Sistem
 
-* **Core Solver:** Python 3.11+, PuLP, CBC Solver (Coin-or branch and cut).
-* **Backend API:** FastAPI (Asynchronous Python) + Pydantic v2.
-* **Frontend Dashboard:** HTML5, Tailwind CSS, Lucide Icons, Chart.js.
-* **Pengujian:** Pytest (12 unit & integration tests).
+PANETRA adalah platform *Prescriptive Decision Intelligence* berbasis **Mixed-Integer Linear Programming (MILP)** (`PuLP` + `HiGHS Solver`) untuk memaksimalkan masa umur simpan sayuran (*Remaining Shelf Life / RSL*) dan menekan kerugian *food loss*:
+
+1. **Mode Distribution Center Sayuran (`agro_dc` — Default):** Optimasi alokasi harian 5 sayuran inti (**Tomat Roma, Cabai Merah, Wortel Brastagi, Kubis Hijau, Kentang Granola**) dengan **Anti-Rejection Shield** ($\theta_j$), batasan tonase & kubikasi armada, serta *Proactive Salvage Allocation*.
+2. **Mode Pengolahan & Kemas Sayur ERP (`manufacturing_fnb`):** Optimasi alokasi bahan baku 5 sayuran menjadi **Paket Sayur Sop Fresh-Cut 1kg**, **Saus Sambal Tomat-Cabai 1kg**, dan **Pasta Tomat B2B** berbasis **Bill of Materials (BOM)**, **Work Order**, kapasitas **Work Center**, serta **QC Hold/Quarantine Guardrail**.
+3. **Cold-Chain Storage & Shelf-Life Zoning Advisor (`core/storage_advisor.py`):** Rekomendasi suhu ideal (`°C`), kelembapan (`RH %`), posisi rak (*slotting*), batas *chilling injury*, dan deteksi konflik gas etilen merujuk `data/postharvest_vegetables.json` (**USDA Handbook 66 (2016), UC Davis Produce Facts, FAO (2003), Balitsa/BB Pascapanen Kementan RI**) + CRUD **Master SKU Suhu Kustom** langsung dari dashboard web.
+4. **Persistensi CRUD Relasional (`Supabase PostgreSQL` + `SQLite`):** 13 tabel relasional (`db/migrations/001–004`) dengan Row Level Security (RLS), tipe `numeric(15,2)`, dan fallback SQLite terisolasi untuk pengujian otomatis.
 
 ---
 
-## 🚀 Panduan Menjalankan Sistem
+## Tech Stack
+- **Core Solver:** Python 3.12+/3.14, PuLP 4.3, HiGHS (`highspy`)
+- **Backend API:** FastAPI + Pydantic v2 + OpenAPI Swagger (`/docs`)
+- **Database Persistence:** PostgreSQL (Supabase `panetra-db`) & SQLite
+- **Frontend Dashboard:** HTML5, Tailwind CSS, Chart.js, Lucide Icons
+- **Automated Testing & Coverage:** `pytest` (**31 passed, 0 failed**) + `pytest-cov` (**96.87% coverage**)
 
-### 1. Prasyarat
-Pastikan Python 3.10+ telah terinstal di komputer Anda.
+---
 
-### 2. Aktivasi Virtual Environment & Instalasi Dependensi
-```bash
-cd Code
-python3 -m venv .venv
-source .venv/bin/activate  # Di Linux/macOS
-# atau: .venv\Scripts\activate  (Di Windows)
+## Cara Menjalankan Lokal
 
+```powershell
+# 1. Aktifkan virtual environment & install dependensi
+.\.venv\Scripts\activate
 pip install -r requirements.txt
-```
 
-### 3. Menjalankan Dashboard Web & API
-Cukup jalankan satu perintah:
-```bash
+# 2. Siapkan .env (lihat .env.example) lalu jalankan server
 python run.py
-```
-* **Dashboard Antarmuka Web:** Buka browser di [http://localhost:8000](http://localhost:8000)
-* **Dokumentasi Interaktif API (Swagger):** Buka di [http://localhost:8000/docs](http://localhost:8000/docs)
+# Dashboard: http://localhost:8000 | API Docs: http://localhost:8000/docs
 
-### 4. Menjalankan Simulasi Komparasi (Benchmark vs FEFO) di Terminal
-```bash
-python core/benchmark.py
-```
-
-### 5. Menjalankan Seluruh Pengujian Otomatis (Unit Tests)
-```bash
-pytest tests/ -v
+# 3. Jalankan pengujian otomatis & code coverage
+pytest tests/ -v --cov=api --cov=core --cov=db --cov-report=term-missing --cov-report=html
 ```
 
 ---
 
-## 📊 Hasil Pengujian Performa (Benchmark)
+## Deploy Online (Gratis via Render.com)
 
-Pada simulasi skenario DC hortikultura harian (18 batch komoditas, 12 pesanan pelanggan B2B):
-* **Kecepatan Solver:** ~500 - 650 ms (*sub-second response*).
-* **Kerugian Food Loss FEFO Tradisional:** Rp 5.870.000 (300 kg).
-* **Kerugian Food Loss Panetra MILP:** Rp 550.000 (100 kg).
-* **Total Value Protected Harian:** **Rp 5.320.000 / hari** (~Rp 1,59 Miliar / tahun untuk 1 DC).
-* **Persentase Pengurangan Food Loss:** **90.6%**.
+1. Push folder `panetra/` ke repository GitHub kamu sendiri (`.env` otomatis diabaikan oleh `.gitignore`).
+2. Buka [render.com](https://render.com) → **New +** → **Blueprint** (atau **Web Service** dengan runtime **Docker**) → pilih repo GitHub kamu.
+3. Render otomatis membaca `render.yaml` & `Dockerfile` (`python:3.12-slim`).
+4. Masukkan `SUPABASE_SERVICE_ROLE_KEY` pada menu **Environment Variables** → klik **Deploy**.
+5. Verifikasi live di `https://<nama-app>.onrender.com/api/health` dan `https://<nama-app>.onrender.com`.

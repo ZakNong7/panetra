@@ -1,0 +1,11 @@
+{% extends "base.html" %}{% block body %}
+<header class="top"><h1>Pesanan</h1></header>
+<section class="card"><div class="tools"><input type="search" placeholder="Cari pelanggan, produk, nomor…" aria-label="Cari pesanan"></div><div class="scroll"><table><thead><tr><th data-urut>No.</th><th data-urut>Pelanggan</th><th data-urut>Produk</th><th data-urut>Sisa kebutuhan</th><th data-urut>Harga/kg</th><th data-urut>Min. sisa umur</th><th>Status</th><th></th></tr></thead><tbody>
+{% for o in orders %}<tr><td><b>{{ o.id }}</b></td><td>{{ o.cust }}</td><td>{{ SKU[o.sku].nama }}</td><td data-v="{{ o.kg }}">{{ o.kg|int }} kg</td><td data-v="{{ o.harga }}">{{ o.harga|rp }}</td><td>{{ o.min }} hari</td><td>{{ 'Terbuka' if o.status == 'open' else 'Selesai' }}</td>
+<td><form method="post" action="/pesanan/hapus/{{ o.id }}" class="inline" onsubmit="return confirm('Hapus pesanan {{ o.id }}?')"><button class="btn sm">Hapus</button></form></td></tr>
+{% else %}<tr><td colspan="8" class="empty">Belum ada pesanan. Tambahkan pesanan pertama di bawah.</td></tr>{% endfor %}</tbody></table></div></section>
+<details class="card" id="tambah"><summary>+ Tambah pesanan</summary><form method="post" action="/pesanan/tambah" class="form">
+<input name="cust" placeholder="Nama pelanggan" required><select name="sku">{% for k, s in SKU.items() %}<option value="{{ k }}">{{ s.nama }}</option>{% endfor %}</select>
+<input name="kg" type="number" step="any" placeholder="Jumlah (kg)" required><input name="harga" type="number" step="any" placeholder="Harga per kg" required>
+<input name="min" type="number" placeholder="Min. sisa umur (hari)" value="1" required><button class="btn pri">Simpan pesanan</button></form></details>
+{% endblock %}

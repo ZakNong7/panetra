@@ -1,0 +1,6 @@
+customer_id,name,commodity,channel,demand,min_grade,min_rsl,price_per_unit,anti_rejection_threshold,penalty_unmet,sector_mode,sku_code,order_type
+MO01,PT Kuliner Nusantara (OEM),Saus Sambal Tomat 1kg,OEM Manufacturing,500,A,14,34000,0.7,4500,manufacturing_fnb,SKU-FG-SAUS,OEM_Contract
+MO02,Jaringan Minimarket Nasional,Minuman Mangga Milky 1L,Modern Retail,500,A,7,31000,0.8,4000,manufacturing_fnb,SKU-FG-JUS,B2B_Sales
+MO03,Distributor Horeca Bandung,Minuman Mangga Milky 1L,Distributor B2B,320,B,2,25500,0.5,2000,manufacturing_fnb,SKU-FG-JUS,B2B_Sales
+MO04,Pabrik Bumbu Instan (Salvage),Konsentrat Tomat Segar,Food Processing,200,C,1,13500,0.5,1000,manufacturing_fnb,SKU-RM-TOM,Salvage_Processing
+MO05,Mitra Olahan Bakery,Puree Mangga Harum Manis,Food Processing,180,C,1,21000,0.5,1200,manufacturing_fnb,SKU-RM-MAN,Salvage_Processing

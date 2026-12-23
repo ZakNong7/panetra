@@ -1,0 +1,39 @@
+sku_code,name,material_type,sector,uom,standard_cost,shelf_life_days,erp_external_id
+SKU-BEV-ARABICAC,Arabica Coffee,FG,agro_dc,unit,336000,82,40-860-4532
+SKU-BEV-BLACKCOF,Black Coffee,FG,agro_dc,unit,240000,232,57-562-2358
+SKU-BEV-WHITETEA,White Tea,FG,agro_dc,unit,400000,282,24-009-1208
+SKU-BKR-CHOCOLAT,Chocolate Biscuit,FG,agro_dc,unit,80000,226,82-395-5070
+SKU-BKR-DIGESTIV,Digestive Biscuit,FG,agro_dc,unit,64000,341,51-583-6029
+SKU-BKR-MULTIGRA,Multigrain Bread,FG,agro_dc,unit,51200,270,28-433-8533
+SKU-BKR-OATMEALB,Oatmeal Biscuit,FG,agro_dc,unit,80000,206,31-211-5803
+SKU-DRY-CHEDDARC,Cheddar Cheese,FG,agro_dc,unit,144000,305,22-778-3553
+SKU-DRY-CHEESE,Cheese,FG,agro_dc,unit,144000,33,41-237-5498
+SKU-DRY-EGGDUCK,Egg (Duck),RAW,agro_dc,unit,16000,280,48-770-6319
+SKU-DRY-EGGGOOSE,Egg (Goose),RAW,agro_dc,unit,40000,283,87-272-6544
+SKU-DRY-EVAPORAT,Evaporated Milk,RAW,agro_dc,unit,30400,13,76-070-1411
+SKU-DRY-FETACHEE,Feta Cheese,FG,agro_dc,unit,112000,132,95-349-0828
+SKU-DRY-GOUDACHE,Gouda Cheese,FG,agro_dc,unit,112000,117,25-522-6043
+SKU-DRY-MOZZAREL,Mozzarella Cheese,FG,agro_dc,unit,112000,12,87-762-1317
+SKU-DRY-SWISSCHE,Swiss Cheese,FG,agro_dc,unit,128000,342,57-861-4379
+SKU-DRY-YOGURT,Yogurt,FG,agro_dc,unit,28000,303,56-894-3733
+SKU-FRV-BELLPEPP,Bell Pepper,RAW,agro_dc,unit,70400,38,33-440-2588
+SKU-FRV-BLUEBERR,Blueberries,RAW,agro_dc,unit,160000,344,89-543-3456
+SKU-FRV-CABBAGE,Cabbage,RAW,agro_dc,unit,14400,119,45-380-4627
+SKU-FRV-CARROT,Carrot,RAW,agro_dc,unit,23200,108,68-636-4774
+SKU-FRV-CAULIFLO,Cauliflower,RAW,agro_dc,unit,39680,241,02-888-9412
+SKU-FRV-GRAPES,Grapes,RAW,agro_dc,unit,88000,316,88-586-8797
+SKU-FRV-KIWI,Kiwi,RAW,agro_dc,unit,96000,25,52-481-5224
+SKU-FRV-MANGO,Mango,RAW,agro_dc,unit,80000,233,74-548-9313
+SKU-FRV-ORANGE,Orange,RAW,agro_dc,unit,48000,319,91-105-7317
+SKU-FRV-PEACH,Peach,RAW,agro_dc,unit,64000,220,13-673-7016
+SKU-FRV-PEAR,Pear,RAW,agro_dc,unit,72000,196,65-644-1394
+SKU-FRV-PINEAPPL,Pineapple,RAW,agro_dc,unit,56000,315,43-703-9939
+SKU-FRV-PLUM,Plum,RAW,agro_dc,unit,61600,84,15-907-3681
+SKU-FRV-POTATO,Potato,RAW,agro_dc,unit,19200,130,11-338-4598
+SKU-FRV-STRAWBER,Strawberries,RAW,agro_dc,unit,97600,202,03-043-9933
+SKU-FRV-SWEETPOT,Sweet Potato,RAW,agro_dc,unit,32000,175,13-980-8804
+SKU-FRV-ZUCCHINI,Zucchini,RAW,agro_dc,unit,40000,189,68-761-6907
+SKU-SEA-ANCHOVIE,Anchovies,RAW,agro_dc,unit,160000,166,08-114-3922
+SKU-SEA-HADDOCK,Haddock,RAW,agro_dc,unit,144000,38,88-807-8431
+SKU-SEA-HALIBUT,Halibut,RAW,agro_dc,unit,320000,299,83-568-3475
+SKU-SEA-MACKEREL,Mackerel,RAW,agro_dc,unit,120000,322,53-050-8242

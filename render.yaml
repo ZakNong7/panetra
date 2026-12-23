@@ -1,0 +1,14 @@
+services:
+  - type: web
+    name: panetra-web
+    runtime: docker
+    plan: free
+    region: singapore
+    healthCheckPath: /api/health
+    envVars:
+      - key: PANETRA_DB_BACKEND
+        value: supabase
+      - key: SUPABASE_URL
+        value: https://wuwsmqfviguuhcxqznkm.supabase.co
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
